@@ -9,6 +9,10 @@ const JOUETS = {                                                      // modèle
   savon: { modeles: ['pasteque', 'ocean', 'glace'], sons: ['savon'], creer: (j, m) => new Savon(j, m), couleur: '#8ee35c', taille: 1 },
   billes: { modeles: ['tout', 'lagon', 'bonbons', 'soleil'], sons: ['billes'], creer: (j, m) => new Billes(j, m), couleur: '#ff6fae', taille: 1 },
   coquille: { modeles: ['ciel', 'choco', 'rose', 'or'], sons: ['coquille', 'savon', 'mou'], creer: (j, m) => new Coquille(j, m), couleur: '#ff8a1f', taille: .92 },
+  sable: { modeles: ['lagon', 'bonbon', 'galaxie', 'soleil'], sons: ['sable'], creer: (j, m) => new Sable(j, m), couleur: '#2f86f5', taille: 1 },
+  creme: { modeles: ['choco', 'fraise', 'matcha', 'licorne'], sons: ['mousse', 'popit', 'billes', 'mou'], creer: (j, m) => new Creme(j, m), couleur: '#ff6a86', taille: 1 },
+  gelee: { modeles: ['pasteque', 'orange', 'kiwi', 'thanhlong'], sons: ['tranche', 'slime', 'mou'], creer: (j, m) => new Gelee(j, m), couleur: '#12a874', taille: .94 },
+  dominos: { modeles: ['arc', 'chat', 'coeur'], sons: ['domino'], creer: (j, m) => new Dominos(j, m), couleur: '#8a4df5', taille: 1 },
 };
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const Memoire = { lire(k, d) { try { return JSON.parse(localStorage.getItem('bop.' + k)) ?? d; } catch { return d; } }, ecrire(k, v) { try { localStorage.setItem('bop.' + k, JSON.stringify(v)); } catch { /* stockage bloqué */ } } };
@@ -16,7 +20,7 @@ const doucement = matchMedia('(prefers-reduced-motion: reduce)').matches, contra
 const R = { muet: false, volume: 85, volAmb: 50, amb: 'rien', auto: false, bruits: true, vibre: true, calme: doucement, contraste: contrasteSys, ...Memoire.lire('reglages', {}), auto: false };
 let langue = [new URLSearchParams(location.search).get('lang'), Memoire.lire('langue'), ...(navigator.languages || []).map((l) => l.slice(0, 2)), 'fr'].find((l) => TEXTES[l]);
 let T = TEXTES[langue];
-const nomModele = (jouet, m) => T.noms[{ slime: m + '-s', popit: m + '-p' }[jouet]] || T.noms[m];
+const nomModele = (jouet, m) => T.noms[{ slime: m + '-s', popit: m + '-p', dominos: m + '-p', creme: m + '-s' }[jouet]] || T.noms[m];
 
 // ---- le jeu en cours, partagé avec les jouets
 const Jeu = {
@@ -32,7 +36,7 @@ const Jeu = {
   compter() { this.total = (this.total || 0) + 1; },
   reste(n) { clearTimeout(this.tr); if (this.annonce && performance.now() < this.annonce) return; this.tr = setTimeout(() => { if (this.id && !(performance.now() < this.annonce)) $('#message').textContent = T.reste(n); }, 160); },
   fini(quoi, qui) {
-    let t = T.fini[quoi]; if (quoi === 'coquille') { this.trouves.add(qui); Memoire.ecrire('trouves', [...this.trouves]); t = `${t(T.noms[qui])} ${T.trouves(this.trouves.size, SQUISHIES.length)}`; }
+    let t = T.fini[quoi]; if (quoi === 'coquille') { this.trouves.add(qui); Memoire.ecrire('trouves', [...this.trouves]); t = `${t(T.noms[qui])} ${T.trouves(this.trouves.size, SQUISHIES.length)}`; } else if (typeof t === 'function') t = t(qui);
     this.annonce = performance.now() + (quoi === 'coquille' ? 0 : 2200); clearTimeout(this.tr); $('#message').textContent = t; this.vibrer([20, 40, 20]);
   },
   mesurer() {
@@ -69,6 +73,11 @@ function tour(t) {
 // Mains libres : un doigt tranquille qui sait jouer avec chaque jouet.
 function robot(dt) {
   const j = Jeu.jouet, r = Jeu.robot ||= { t: .5, x: .5, y: .5, bas: false }; r.t -= dt;
+  if (j.geste) {                                                      // le jouet propose lui-même son prochain geste
+    if (!r.g) { if (r.t > 0) return; r.g = j.geste(); if (!r.g) { r.t = .4; return; } r.i = 0; r.t = r.g.tenir || 0; [r.x, r.y] = r.g.pts[0]; j.bas('robot', r.x, r.y); return; }
+    if (r.t > 0) return; let k = r.g.v * dt; const P = r.g.pts; while (k > 0 && r.i < P.length - 1) { const [x, y] = P[r.i + 1], l = Math.hypot(x - r.x, y - r.y); if (l <= k) { r.x = x; r.y = y; r.i++; } else { r.x += (x - r.x) * k / l; r.y += (y - r.y) * k / l; } k -= l; }
+    if (P.length > 1) j.bouge('robot', r.x, r.y); if (r.i >= P.length - 1) { j.haut('robot'); r.t = r.g.pause; r.g = null; } return;
+  }
   if (r.bas) { const k = Math.min(1, dt * (Jeu.id === 'slime' || Jeu.id === 'billes' ? 1.6 : 4)); r.x += (r.cx - r.x) * k; r.y += (r.cy - r.y) * k; j.bouge('robot', r.x, r.y); }
   if (r.t > 0) return;
   if (r.bas && (!['slime', 'billes', 'savon'].includes(Jeu.id) || --r.n <= 0)) { j.haut('robot'); r.bas = false; r.t = { squishy: 1.5, clavier: .09, bulles: .42, popit: .5, coquille: .65 }[Jeu.id] || .5; if (Jeu.id === 'coquille' && j.ouvert > 3.5) j.neuf(); return; }

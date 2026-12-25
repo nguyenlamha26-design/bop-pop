@@ -2,7 +2,7 @@
 # blender -b --factory-startup -P vignettes.py -- <dossier rendus>
 import bpy, os, sys, glob, json, numpy as np
 D = os.path.abspath(sys.argv[sys.argv.index('--') + 1]); T = 144; os.makedirs(f'{D}/vignettes', exist_ok=True)
-MODELES = {'squishy': ('squishies', '-calme'), 'slime': ('slime', ''), 'bulles': ('bulles', '-a'), 'popit': ('popit', '-a'), 'clavier': ('clavier', '-a'), 'coquille': ('coquilles', '')}
+MODELES = {'squishy': ('squishies', '-calme'), 'slime': ('slime', ''), 'bulles': ('bulles', '-a'), 'popit': ('popit', '-a'), 'clavier': ('clavier', '-a'), 'coquille': ('coquilles', ''), 'sable': ('sable', '-a'), 'gelee': ('gelee', '')}   # crème et dominos : ateliers.py
 s = bpy.context.scene; s.view_settings.view_transform = 'Standard'; s.render.image_settings.file_format = 'WEBP'; s.render.image_settings.color_mode = 'RGBA'; s.render.image_settings.quality = 86
 def lire(f): im = bpy.data.images.load(f); im.alpha_mode = 'STRAIGHT'; w, h = im.size; x = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(x); return x.reshape(h, w, 4)
 def ecrire(x, f):

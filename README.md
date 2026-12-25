@@ -11,6 +11,10 @@ Aucune installation, aucun compte, aucune bibliothèque : des fichiers à ouvrir
 | Savon en cubes | 3 | trois couches de cubes |
 | Billes d’eau | 4 | 128 billes qui se poussent |
 | Œuf surprise | 4 | coquille découpée en éclats, un squishy caché dedans |
+| Sable magique | 4 | relief 320×320 ratissé au doigt, éclairé en direct (`ateliers.js`, WebGL 2) |
+| Crème fouettée | 4 | rosettes et garnitures posées une à une |
+| Gelées à trancher | 4 | polygones coupés en deux à chaque trait |
+| Dominos | 3 | 16 directions × 6 inclinaisons par couleur, chacun pousse le suivant |
 
 ## Accessibilité
 
@@ -33,6 +37,7 @@ Toutes les images viennent de `outils/blender` :
 blender -b --factory-startup -P squishies.py  -- ../../rendus [chat panda… coquilles]
 blender -b --factory-startup -P planches.py   -- ../../rendus [popit-arc bulles-rond clavier-mer savon-ocean…]
 blender -b --factory-startup -P slimes.py     -- ../../rendus [galaxie…]
+blender -b --factory-startup -P ateliers.py   -- ../../rendus [sable-lagon creme-choco gelee-kiwi domino-rouge tapis…]
 blender -b --factory-startup -P decors.py     -- ../../rendus [logo niche-slime fond-slime icone-son partage…]
 blender -b --factory-startup -P vignettes.py  -- ../../rendus     (en dernier : vignettes et partage.jpg)
 ```
@@ -43,7 +48,7 @@ blender -b --factory-startup -P vignettes.py  -- ../../rendus     (en dernier : 
 ## Sons
 
 Vrais enregistrements de [BigSoundBank](https://bigsoundbank.com) (Joseph Sardin, licence CC0), découpés par `outils/sons.py` :
-0150, 0208, 0229, 0266, 0462, 0495, 0699, 0775, 0778, 0879, 0928, 1010, 1074, 1261, 1262, 1289, 1598, 2205 à 2208, 2857, 3069, 3070, 3071, 3073, 3331 à 3338.
+0150, 0208, 0229, 0266, 0462, 0495, 0541, 0699, 0775, 0778, 0879, 0928, 1010, 1074, 1247, 1261, 1262, 1289, 1598, 2068, 2205 à 2208, 2857, 2895, 3069, 3070, 3071, 3073, 3202, 3331 à 3338.
 
 ## Publier
 

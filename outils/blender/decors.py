@@ -1,8 +1,8 @@
-# BÓP POP — logo, étagère (8 niches), fonds de jeu, icônes. blender -b --factory-startup -P decors.py -- <dossier> [noms…]
+# BÓP POP — logo, étagère (12 niches), fonds de jeu, icônes. blender -b --factory-startup -P decors.py -- <dossier> [noms…]
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base import *
 from base import arguments
-import squishies as sq, planches as pl
+import squishies as sq, planches as pl, ateliers as at
 D = arguments()[0] if arguments() else '.'
 def groupe(f, loc=(0, 0, 0), rot=(0, 0, 0), e=1):
     av = set(bpy.data.objects); f(); bpy.context.view_layer.update(); k = relier(bpy.data.objects.new('g', None))
@@ -40,10 +40,36 @@ def p_billes():
 def p_coquille():
     o = sq.oeuf(laque('#35b6ff')); sq.coule(o, '#fff7e0', .3, 7); sq.semer(o, 12, lambda p, q, k: p.z < .1 and bille(*(p - q * .04), .12, laque('#ffe14d' if k % 2 else '#ff6fa8')), 3)
     n = mat('#18406e', .5); fil([(-.12, -1.14, .55), (.1, -1.17, .3), (-.1, -1.18, .1), (.14, -1.17, -.14), (0, -1.14, -.35)], .024, n, rayons=[.3, 1, 1.1, 1, .3]); fil([(.1, -1.17, .3), (.36, -1.13, .36), (.5, -1.08, .24)], .02, n, rayons=[1, .9, .3]); fil([(-.1, -1.18, .1), (-.38, -1.13, .02)], .02, n, rayons=[1, .3])
+def p_sable():
+    m = mat('#ffcf7a', .85, coat=0, sss=.05); n = m.node_tree; t = n.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 60; b = n.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value = .5; b.inputs['Distance'].default_value = .03; n.links.new(t.outputs[0], b.inputs['Height']); n.links.new(b.outputs[0], n.nodes['Principled BSDF'].inputs['Normal'])
+    def tour_(x, y, r, h, z=-.95):
+        cyl(x, y, z + h / 2, r, h, m, r * .84, .03)
+        for k in range(8): a = k * TAU / 8; bloc(x + r * .74 * math.cos(a), y + r * .74 * math.sin(a), z + h + .07, .17, .17, .17, m, .03, (0, 0, a))
+    cyl(0, 0, -1.0, 1.2, .16, m, 1.12, .05); tour_(-.62, 0, .42, 1.0); tour_(.62, 0, .42, 1.0); tour_(0, .25, .5, 1.45); bloc(0, -.1, -.6, 1.0, .5, .62, m, .05); plaque([(-.17, -.3), (-.17, 0)] + [(.17 * math.cos(t), .17 * math.sin(t)) for t in np.linspace(PI, 0, 14)] + [(.17, -.3)], .06, mat('#a8662f', .8), (0, -.36, -.6), bev=.01)
+    fil([(0, .25, .5), (0, .25, 1.12)], .03, laque('#ffffff')); plaque([(0, .16), (.42, 0), (0, -.16)], .04, laque('#ff4f7d'), (.02, .25, .94), bev=.012); plaque(etoile(.2, .55), .1, laque('#ff7a59'), (.66, -.5, -.5), (0, .2, 0), .035); plaque(coeur(.15), .09, laque('#ff5fae'), (-.62, -.46, -.42), (0, 0, 0), .03); bille(-.95, -.75, -.84, .12, laque('#7fe0ff'), (1, 1, .8))
+def p_creme():
+    c = laque('#ff6fae'); na = 28; maille(lambda b: bmesh.ops.create_cone(b, cap_ends=True, segments=64, radius1=.62, radius2=.86, depth=.8), (0, 0, -.62), (0, 0, 0), c, .04)
+    for k in range(na): a = k * TAU / na; fil([(.625 * math.cos(a), .625 * math.sin(a), -1.0), (.865 * math.cos(a), .865 * math.sin(a), -.22)], .035, c)
+    cyl(0, 0, -.2, .88, .16, mat('#8a4a26', .7, coat=0), bev=.07); at.groupe(lambda: at.rosette(['#fff9ea'], tw=.8), (0, 0, -.16), 1.0); at.groupe(lambda: at.garniture('choco'), (.03, 0, .74), .36)
+    random.seed(8); cs = ['#ff4f7d', '#ffd23a', '#35b6ff', '#5fd86a', '#a35cff']
+    for k in range(26): a = random.uniform(-PI, 0); h = random.uniform(.08, .75); r = .97 * (1 - h) ** .72; bille(r * math.cos(a), r * math.sin(a), -.16 + h ** .92, .034, laque(cs[k % 5]), (1, 1, 2.2), (random.uniform(0, 3), random.uniform(0, 3), 0))
+def p_gelee():
+    rond = lambda r, n=72, a=0, b=TAU: [(r * math.cos(t), r * math.sin(t)) for t in np.linspace(a, b, n, endpoint=b - a < TAU - .01)]; g = lambda c: mat(c, .1, coat=1, sss=.2)
+    def quartier(x, z, rot, y):
+        def f(): [plaque([(0, 0)] + rond(r, 30, PI * 1.2, PI * 1.8), .42 + k * .012, g(c), (0, 0, 0), bev=.03) for k, (r, c) in enumerate(((1.15, '#1f9a4c'), (1.05, '#d9f7b0'), (.98, '#ff3b57')))]; [bille(px, -.235, pz, .045, laque('#2b1622'), (.7, .4, 1.3)) for px, pz in ((-.18, -.5), (.18, -.5), (0, -.72), (-.32, -.74), (.32, -.74), (0, -.35))]
+        at.groupe(f, (x, y, z), 1, (0, rot, 0))
+    quartier(-.38, .95, -.12, .35); quartier(.5, .72, .28, .1)
+    def orange(): [plaque(rond(r), .3 + k * .014, g(c), bev=.03) for k, (r, c) in enumerate(((.56, '#ff8a14'), (.5, '#fff0c8')))]; [plaque([(.05 * math.cos(t + .31), .05 * math.sin(t + .31))] + [(.45 * math.cos(t + d), .45 * math.sin(t + d)) for d in np.linspace(.05, .58, 8)], .345, g('#ffa62b'), bev=.012) for t in np.linspace(0, TAU, 10, endpoint=False)]
+    def kiwi(): [plaque(rond(r), .28 + k * .014, g(c), bev=.02) for k, (r, c) in enumerate(((.44, '#9a6a3a'), (.41, '#63c22e'), (.2, '#e9ffb8')))]; [bille(.26 * math.cos(t), -.165, .26 * math.sin(t), .024, laque('#20141c'), (1, .4, 1)) for t in np.linspace(0, TAU, 14, endpoint=False)]
+    at.groupe(orange, (-.68, -.55, -.52), 1, (-.12, 0, .1)); at.groupe(kiwi, (.42, -.78, -.63), 1, (-.12, 0, -.1))
+def p_dominos():
+    for k, (n, t) in enumerate(zip(['rouge', 'orange', 'jaune', 'vert', 'bleu'], [58, 46, 32, 12, 0])): o = at.pose_domino(at.domino(*at.DOMINOS[n]), 0, 0, 0, t); o.matrix_world = Matrix.Translation(((k - 2.1) * .52, (k - 2) * -.16, -.9)) @ Matrix.Rotation(-.5, 4, 'Z') @ Matrix.Scale(1.45, 4) @ o.matrix_world
 NICHES = {'squishy': ('#ff5a4f', lambda: groupe(lambda: sq.chat('calme'), (0, .3, 0), (0, 0, -.12), .95)), 'slime': ('#ff9fd0', lambda: groupe(p_slime, (0, 0, 0), (0, 0, 0), .98)),
     'bulles': ('#1fb8f0', lambda: groupe(p_bulles, (0, .1, -.02), (-.16, 0, .16), 1.04)), 'popit': ('#7a4dff', lambda: groupe(p_popit, (0, .1, -.02), (-.14, 0, -.16), 1.04)),
     'clavier': ('#17b897', lambda: groupe(p_clavier, (0, 0, -.12), (-.35, 0, .16), 1.06)), 'savon': ('#8ee35c', lambda: groupe(p_savon, (0, .1, -.18), (0, 0, .48), .94)),
-    'billes': ('#ff6fae', lambda: groupe(p_billes, (0, .1, 0), (0, 0, 0), 1.04)), 'coquille': ('#ff8a1f', lambda: groupe(p_coquille, (0, .1, 0), (0, 0, .1), .84))}
+    'billes': ('#ff6fae', lambda: groupe(p_billes, (0, .1, 0), (0, 0, 0), 1.04)), 'coquille': ('#ff8a1f', lambda: groupe(p_coquille, (0, .1, 0), (0, 0, .1), .84)),
+    'sable': ('#2f86f5', lambda: groupe(p_sable, (0, .1, 0), (0, 0, 0), .98)), 'creme': ('#ff6a86', lambda: groupe(p_creme, (0, .1, 0), (0, 0, 0), 1.02)),
+    'gelee': ('#12a874', lambda: groupe(p_gelee, (0, .2, 0), (0, 0, 0), .98)), 'dominos': ('#8a4df5', lambda: groupe(p_dominos, (0, .1, 0), (0, 0, 0), .95))}
 JAUNE = '#ffcb1f'
 def niche(nom):
     vider(); c, f = NICHES[nom]; W, P = 2.75, 1.7; ext = arrondi(3.0, 3.0, .5, 14); inn = arrondi(W, W, .42, 14); n = len(inn); m = mat(c, .55, coat=.1)
@@ -64,7 +90,7 @@ def logo():
         x += w
     camera((0, -14, 1.6), (0, 0, .06), 72); rendre(f'{D}/logo.webp', 1200, 460, spp=64)
 def fond(nom):                                                      # grand décor coloré : centre libre, objets au bord
-    vider(); c = NICHES[nom][0]; m = mat(c, .7, coat=0); cs = {'squishy': ['#ff8a7f', '#ffd23a', '#ffb3c7'], 'slime': ['#a65bff', '#ff7fc4', '#fff0a0'], 'bulles': ['#7fdcff', '#ffe14d', '#ff8fc0'], 'popit': ['#a98bff', '#ff6fb0', '#ffd23a'], 'clavier': ['#6fe3c4', '#ffb03a', '#fff3d6'], 'savon': ['#4fb83f', '#ff5f7e', '#fff4e0'], 'billes': ['#ffb0d2', '#ffcf2e', '#5fd0f0'], 'coquille': ['#ffb35c', '#ffe14d', '#ff5f9e']}[nom]
+    vider(); c = NICHES[nom][0]; m = mat(c, .7, coat=0); cs = {'squishy': ['#ff8a7f', '#ffd23a', '#ffb3c7'], 'slime': ['#a65bff', '#ff7fc4', '#fff0a0'], 'bulles': ['#7fdcff', '#ffe14d', '#ff8fc0'], 'popit': ['#a98bff', '#ff6fb0', '#ffd23a'], 'clavier': ['#6fe3c4', '#ffb03a', '#fff3d6'], 'savon': ['#4fb83f', '#ff5f7e', '#fff4e0'], 'billes': ['#ffb0d2', '#ffcf2e', '#5fd0f0'], 'coquille': ['#ffb35c', '#ffe14d', '#ff5f9e'], 'sable': ['#7fc4ff', '#ffd98a', '#ff7a59'], 'creme': ['#ffb0c0', '#fff3d6', '#ffd23a'], 'gelee': ['#5fe0a8', '#ffb03a', '#ff5f7e'], 'dominos': ['#bfa0ff', '#ffd23a', '#ff6fb0']}[nom]
     bloc(0, 1.2, 0, 40, .2, 30, m); random.seed(nom); ms = [mat(q, .45, coat=.35, sss=.1) for q in cs] + [mat(c, .5, coat=.2)]; mis = []
     for k in range(400):
         x, z = random.uniform(-8.4, 8.4), random.uniform(-5.4, 5.4); r = random.choice([.22, .35, .5, .75, 1.15])
