@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BÓP POP — Jouets ASMR à écraser, éclater et craquer</title>
+  <meta name="description" content="Jouets ASMR gratuits à écraser dans le navigateur : squishies, slime, papier bulle, pop-it, savon en cubes, billes d’eau et œufs surprise, avec de vrais sons, en français, anglais et vietnamien.">
+  <meta name="theme-color" content="#ffcb1f">
+  <meta property="og:image" content="https://nguyenlamha26-design.github.io/bop-pop/rendus/partage.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="rendus/favicon.png">
+  <link rel="apple-touch-icon" href="rendus/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- SEO:debut -->
+  <link rel="canonical" href="https://nguyenlamha26-design.github.io/bop-pop/">
+  <meta name="author" content="Lam Ha Nguyen">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BÓP POP">
+  <meta property="og:title" content="BÓP POP — Jouets ASMR à écraser, éclater et craquer">
+  <meta property="og:description" content="Jouets ASMR gratuits à écraser dans le navigateur : squishies, slime, papier bulle, pop-it, savon en cubes, billes d’eau et œufs surprise, avec de vrais sons, en français, anglais et vietnamien.">
+  <meta property="og:url" content="https://nguyenlamha26-design.github.io/bop-pop/">
+  <meta property="og:locale" content="fr_CA">
+  <meta property="og:locale:alternate" content="en_CA">
+  <meta property="og:locale:alternate" content="vi_VN">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BÓP POP","url":"https://nguyenlamha26-design.github.io/bop-pop/","description":"Jouets ASMR gratuits à écraser dans le navigateur : squishies, slime, papier bulle, pop-it, savon en cubes, billes d’eau et œufs surprise, avec de vrais sons, en français, anglais et vietnamien.","inLanguage":["fr","en","vi"],"applicationCategory":"GameApplication","operatingSystem":"Web","browserRequirements":"Navigateur web récent","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CAD"},"author":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"creator":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"isPartOf":{"@type":"WebSite","name":"Univers créatif de Lam Ha","url":"https://nguyenlamha26-design.github.io/univers-creatif/"}}</script>
+  <link rel="sitemap" type="application/xml" href="https://nguyenlamha26-design.github.io/bop-pop/sitemap.xml">
+  <!-- SEO:fin -->
+</head>
+<body>
+  <a class="passer" href="#etagere" id="passer"></a>
+
+  <div id="accueil">
+    <header class="haut">
+      <div class="langues" id="langues" role="group"></div>
+      <div class="outils">
+        <button type="button" class="rond" data-action="son"><img alt="" width="48" height="48"></button>
+        <button type="button" class="rond" data-action="reglages"><img src="rendus/icones/calme.webp" alt="" width="48" height="48"></button>
+      </div>
+    </header>
+    <main>
+      <h1><img src="rendus/logo.webp" alt="BÓP POP" width="1200" height="460"></h1>
+      <p class="slogan" data-t="slogan"></p>
+      <ul class="etagere" id="etagere" tabindex="-1"></ul>
+      <p class="casque" data-t="casque"></p>
+    </main>
+    <footer>
+      <p><span data-t="credits"></span> <a href="https://bigsoundbank.com" rel="noopener">BigSoundBank</a> (Joseph Sardin, CC0).</p>
+      <p><a href="https://nguyenlamha26-design.github.io/univers-creatif/" data-t="univers"></a></p>
+    </footer>
+  </div>
+
+  <main id="jeu" hidden>
+    <img id="fond" alt="" aria-hidden="true">
+    <div id="scene" tabindex="0" role="application" aria-describedby="aide">
+      <canvas id="toile-gl" aria-hidden="true"></canvas>
+      <canvas id="toile" aria-hidden="true"></canvas>
+      <div id="curseur" hidden></div>
+      <div id="bruits" aria-hidden="true"></div>
+    </div>
+    <header class="barre">
+      <button type="button" class="rond" data-action="retour"><img src="rendus/icones/retour.webp" alt="" width="48" height="48"></button>
+      <div class="titre"><h2 id="nom-jouet" tabindex="-1"></h2><p id="aide"></p></div>
+      <div class="outils">
+        <button type="button" class="rond" data-action="son"><img alt="" width="48" height="48"></button>
+        <button type="button" class="rond" data-action="reglages"><img src="rendus/icones/calme.webp" alt="" width="48" height="48"></button>
+      </div>
+    </header>
+    <div class="bas">
+      <p id="message" role="status" aria-live="polite"></p>
+      <div class="choix">
+        <div class="modeles" id="modeles" role="group"></div>
+        <button type="button" class="rond" data-action="neuf"><img src="rendus/icones/neuf.webp" alt="" width="48" height="48"></button>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="reglages" aria-labelledby="titre-reglages">
+    <form method="dialog">
+      <div class="tete"><h2 id="titre-reglages" data-t="reglages"></h2><button class="fermer" value="ok"><span data-t="fermer"></span></button></div>
+      <label class="glissiere"><span data-t="volume"></span><input type="range" id="volume" min="0" max="100" step="5"></label>
+      <fieldset><legend data-t="ambiance"></legend><div class="ambiances" id="ambiances"></div></fieldset>
+      <label class="glissiere"><span data-t="volAmb"></span><input type="range" id="volume-ambiance" min="0" max="100" step="5"></label>
+      <fieldset><legend data-t="confort"></legend><div class="options" id="options"></div></fieldset>
+      <p class="petit" data-t="clavierAide"></p>
+    </form>
+  </dialog>
+
+  <script src="i18n.js"></script>
+  <script src="sons/banques.js"></script>
+  <script src="rendus/cases.js"></script>
+  <script src="sons.js"></script>
+  <script src="pate.js"></script>
+  <script src="jouets.js"></script>
+  <script src="app.js"></script>
+  <script defer src="https://nguyenlamha26-design.github.io/univers-creatif/compteur.js" data-site="bop-pop"></script>
+</body>
+</html>

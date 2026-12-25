@@ -1,0 +1,130 @@
+# BÓP POP — logo, étagère (8 niches), fonds de jeu, icônes. blender -b --factory-startup -P decors.py -- <dossier> [noms…]
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import *
+from base import arguments
+import squishies as sq, planches as pl
+D = arguments()[0] if arguments() else '.'
+def groupe(f, loc=(0, 0, 0), rot=(0, 0, 0), e=1):
+    av = set(bpy.data.objects); f(); bpy.context.view_layer.update(); k = relier(bpy.data.objects.new('g', None))
+    for o in [o for o in bpy.data.objects if o not in av and o != k and o.parent is None]: o.parent = k
+    k.location = loc; k.rotation_euler = rot; k.scale = (e,) * 3; return k
+
+# ---- petits objets pour les niches
+def p_bulles():
+    m = '#ff5f9e'; bloc(0, 0, 0, 2.0, .1, 2.0, mat('#ff86b6', .15, coat=1), .05); r = .19
+    for j in range(5):
+        for i in range(5 - j % 2): bille((i - 2 + (j % 2) * .5) * .39, -.06, (2 - j) * .37, r, mat(['#ff3f6d', '#ff9a2e', '#ffe03a', '#4fd35a', '#35b0ff'][j], .1, coat=1), (1, .6, 1))
+def p_popit():
+    for i, c in enumerate(['#ff4d5e', '#ffa53a', '#ffe14d', '#4fd35a', '#35b0ff']):
+        z = (2 - i) * .38; w = math.sqrt(max(0, 1.03 ** 2 - (abs(z) * .92) ** 2)); bloc(0, 0, z, w * 2, .2, .382, mat(c, .4, coat=.3, sss=.1), .055)
+        k = [3, 4, 5, 4, 3][i]
+        for q in range(k): bille((q - (k - 1) / 2) * .385, -.07, z, .155, mat(c, .4, coat=.3, sss=.1), (1, .75, 1))
+def p_slime():
+    v = mat('#c9f3ff', .03, coat=1, trans=.85, ior=1.15); tour(0, 0, -1, [(0, 0), (.72, 0), (.78, .06), (.78, .95), (.74, 1.0)], mat('#8d4bff', .1, coat=1, sss=.1)); tore(0, 0, 0, .76, .07, mat('#ffffff', .2, coat=1))
+    s = mat('#a65bff', .08, coat=1, sss=.15); bille(0, 0, .02, .7, s, (1, 1, .5)); fil([(.5, -.5, .08), (.62, -.62, -.2), (.6, -.66, -.62)], .15, s, rayons=[1.1, .8, 1.1]); fil([(-.35, -.62, .05), (-.4, -.75, -.2), (-.4, -.74, -.38)], .13, s, rayons=[1.1, .8, 1.05]); bille(0, 0, .32, .52, s, (1, 1, .55)); bille(.03, 0, .58, .34, s, (1, 1, .6)); fil([(.03, 0, .66), (.06, 0, .84), (.16, 0, .93)], .16, s, rayons=[1.2, .7, .3])
+    random.seed(3); [plaque(etoile(random.uniform(.05, .09), .5), .03, mat(random.choice(['#ffe27a', '#ffffff', '#6ff0ff']), .2, emi=.5), (.775 * math.sin(a), -.775 * math.cos(a), random.uniform(-.85, -.15)), (0, 0, a), .01) for a in np.linspace(-1.2, 1.2, 14)]
+def p_clavier():
+    bloc(0, 0, 0, 2.1, .3, 1.5, laque('#ff7a59'), .12, seg=8); cs = ['#ffd23a', '#fff3d6', '#7fd957', '#ff5f7e', '#5fd0f0', '#ffffff']
+    for j in range(2):
+        for i in range(3): c = laque(cs[j * 3 + i]); maille(lambda b: (bmesh.ops.create_cube(b, size=1), [setattr(v, 'co', Vector((v.co.x * .56 * (1 if v.co.y > 0 else .78), v.co.y * .34, v.co.z * .56 * (1 if v.co.y > 0 else .78)))) for v in b.verts]), ((i - 1) * .63, -.25, .32 - j * .63), (0, 0, 0), c, .07, 6); plaque([coeur(.14), etoile(.15, .55), fleur(.14)][(i + j) % 3], .06, laque(['#ff4f6d', '#5a3df0', '#ff7a1f'][(i + 2 * j) % 3]), ((i - 1) * .63, -.43, .32 - j * .63), (0, 0, 0), .02)
+def p_savon():
+    for k, c in enumerate(['#38b35a', '#fff4e0', '#ff4560']):
+        for i in range(4):
+            for j in range(3):
+                if k == 2 and (i, j) in ((3, 0), (2, 0), (3, 1)): continue
+                bloc((i - 1.5) * .44, (j - 1) * .44, -.55 + k * .44, .43, .43, .43, mat(c, .4, coat=.4, sss=.15), .035)
+    bloc(.98, -.75, -.6, .4, .4, .4, mat('#ff4560', .4, coat=.4, sss=.15), .035, (0, 0, .5)); bloc(.62, -.98, -.66, .3, .3, .3, mat('#ff4560', .4, coat=.4, sss=.15), .035, (.4, 0, .2))
+def p_billes():
+    tour(0, 0, -.9, [(0, 0), (.5, 0), (.6, .05), (.95, .55), (1.08, .8), (1.12, .84), (1.08, .74), (.9, .5), (0, .3)], laque('#ffcf2e')); random.seed(6); ms = [mat(c, .05, coat=1, sss=.4) for c in ('#ff4d6d', '#ff9a2e', '#5ade5a', '#2fd3e8', '#3f7bff', '#a35cff', '#ff7fd0')]
+    for r, n, z in ((.86, 17, -.1), (.62, 13, .08), (.36, 8, .24), (.1, 2, .36)): [bille(r * math.cos(a), r * math.sin(a), z + random.uniform(-.03, .03), .175, ms[random.randrange(7)]) for a in np.linspace(0, TAU, n, endpoint=False)]
+def p_coquille():
+    o = sq.oeuf(laque('#35b6ff')); sq.coule(o, '#fff7e0', .3, 7); sq.semer(o, 12, lambda p, q, k: p.z < .1 and bille(*(p - q * .04), .12, laque('#ffe14d' if k % 2 else '#ff6fa8')), 3)
+    n = mat('#18406e', .5); fil([(-.12, -1.14, .55), (.1, -1.17, .3), (-.1, -1.18, .1), (.14, -1.17, -.14), (0, -1.14, -.35)], .024, n, rayons=[.3, 1, 1.1, 1, .3]); fil([(.1, -1.17, .3), (.36, -1.13, .36), (.5, -1.08, .24)], .02, n, rayons=[1, .9, .3]); fil([(-.1, -1.18, .1), (-.38, -1.13, .02)], .02, n, rayons=[1, .3])
+NICHES = {'squishy': ('#ff5a4f', lambda: groupe(lambda: sq.chat('calme'), (0, .3, 0), (0, 0, -.12), .95)), 'slime': ('#ff9fd0', lambda: groupe(p_slime, (0, 0, 0), (0, 0, 0), .98)),
+    'bulles': ('#1fb8f0', lambda: groupe(p_bulles, (0, .1, -.02), (-.16, 0, .16), 1.04)), 'popit': ('#7a4dff', lambda: groupe(p_popit, (0, .1, -.02), (-.14, 0, -.16), 1.04)),
+    'clavier': ('#17b897', lambda: groupe(p_clavier, (0, 0, -.12), (-.35, 0, .16), 1.06)), 'savon': ('#8ee35c', lambda: groupe(p_savon, (0, .1, -.18), (0, 0, .48), .94)),
+    'billes': ('#ff6fae', lambda: groupe(p_billes, (0, .1, 0), (0, 0, 0), 1.04)), 'coquille': ('#ff8a1f', lambda: groupe(p_coquille, (0, .1, 0), (0, 0, .1), .84))}
+JAUNE = '#ffcb1f'
+def niche(nom):
+    vider(); c, f = NICHES[nom]; W, P = 2.75, 1.7; ext = arrondi(3.0, 3.0, .5, 14); inn = arrondi(W, W, .42, 14); n = len(inn); m = mat(c, .55, coat=.1)
+    vs = [(x, -.55, z) for x, z in inn] + [(x, P, z) for x, z in inn]; fs = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [tuple(range(n, 2 * n))]
+    me = bpy.data.meshes.new('n'); me.from_pydata(vs, [], fs); o = relier(bpy.data.objects.new('n', me)); pose(o, m); o.data.polygons[-1].use_smooth = False
+    fil([(x, -.55, z) for x, z in arrondi(W + .1, W + .1, .46, 5)], .115, mat('#ffe9ae', .3, coat=.6), True)
+    f(); bpy.context.view_layer.update(); bas = min((o.matrix_world @ Vector(v)).z for o in bpy.data.objects if o.type in ('MESH', 'CURVE') and o.name != 'n' and (o.parent) for v in o.bound_box)
+    for o in bpy.data.objects:
+        if o.type == 'EMPTY' and o.parent is None: o.location.z += -W / 2 - bas + .02
+    lampe((-2.4, -5, 3.6), 2, 330, '#fff4e0', (0, .3, -.2)); lampe((3, -5, 0), 3, 120, '#ffe6f2'); lampe((0, -1.2, 1.2), .8, 16, '#ffffff', (0, .4, -.6)); monde('#ffffff', .62)
+    camera((0, -11, .9), (0, 0, .0), 124); rendre(f'{D}/niches/{nom}.webp', 640, spp=56)
+def logo():
+    vider(); studio(1.0); cs = ['#ff3f6d', '#ff7a1f', '#fffaf0', '#35c95a', '#22aef0', '#8f55ff']; x = 0; pos = []
+    lettres = [('B', 1.02), ('Ó', 1.14), ('P', 1.0), (' ', .42), ('P', 1.0), ('O', 1.14), ('P', .9)]; tot = sum(w for _, w in lettres); x = -tot / 2; k = 0
+    for l, w in lettres:
+        if l != ' ':
+            z = [.06, -.05, .05, -.06, .07, -.04][k]; texte(l, x + w / 2, 0, z + (.09 if l == 'Ó' else 0), 1.5, mat(cs[k], .22, coat=.8, sss=.12), .12, .115, (0, [-.07, .05, -.04, .06, -.05, .07][k], 0)); k += 1
+        x += w
+    camera((0, -14, 1.6), (0, 0, .06), 72); rendre(f'{D}/logo.webp', 1200, 460, spp=64)
+def fond(nom):                                                      # grand décor coloré : centre libre, objets au bord
+    vider(); c = NICHES[nom][0]; m = mat(c, .7, coat=0); cs = {'squishy': ['#ff8a7f', '#ffd23a', '#ffb3c7'], 'slime': ['#a65bff', '#ff7fc4', '#fff0a0'], 'bulles': ['#7fdcff', '#ffe14d', '#ff8fc0'], 'popit': ['#a98bff', '#ff6fb0', '#ffd23a'], 'clavier': ['#6fe3c4', '#ffb03a', '#fff3d6'], 'savon': ['#4fb83f', '#ff5f7e', '#fff4e0'], 'billes': ['#ffb0d2', '#ffcf2e', '#5fd0f0'], 'coquille': ['#ffb35c', '#ffe14d', '#ff5f9e']}[nom]
+    bloc(0, 1.2, 0, 40, .2, 30, m); random.seed(nom); ms = [mat(q, .45, coat=.35, sss=.1) for q in cs] + [mat(c, .5, coat=.2)]; mis = []
+    for k in range(400):
+        x, z = random.uniform(-8.4, 8.4), random.uniform(-5.4, 5.4); r = random.choice([.22, .35, .5, .75, 1.15])
+        if (x / 5.6) ** 2 + (z / 4.1) ** 2 < 1.12 or any(math.hypot(x - a, z - b) < r + q + .12 for a, b, q in mis) or len(mis) > 46: continue
+        mis.append((x, z, r)); mm = random.choice(ms); y = 1.1; t = random.randrange(5); ry = random.uniform(-.5, .5)
+        if t == 0: bille(x, y, z, r, mm, (1, .75, 1))
+        elif t == 1: plaque(etoile(r * 1.05, .6), r * .5, mm, (x, y - r * .2, z), (0, ry, 0), r * .16, 6)
+        elif t == 2: plaque(coeur(r), r * .5, mm, (x, y - r * .2, z), (0, ry, 0), r * .16, 6)
+        elif t == 3: tore(x, y - r * .2, z, r * .68, r * .3, mm, (PI / 2 + ry * .5, ry * .5, 0))
+        else: plaque(fleur(r), r * .45, mm, (x, y - r * .2, z), (0, ry, 0), r * .14, 6); bille(x, y - r * .45, z, r * .3, ms[(k + 1) % 3], (1, .5, 1))
+    lampe((-6, -9, 8), 4, 2300, '#fff4e4', (0, 1, 0)); lampe((8, -8, -2), 6, 500, '#ffe6f2', (0, 1, 0)); monde('#ffffff', .55); camera((0, -30, 0), (0, 0, 0), 66); rendre(f'{D}/fonds/{nom}.webp', 1600, 1000, spp=32, transparent=False, q=80)
+
+# ---- icônes d'interface
+I = {}
+def ic(c):
+    def d(f): I[f.__name__[2:]] = (c, f); return f
+    return d
+B = lambda: mat('#ffffff', .25, coat=.7)
+def pastille(c): return laque(c)
+R90 = (PI / 2, 0, 0)
+@ic('#ff5f7e')
+def i_retour(m): plaque([(-.95, 0), (-.1, .8), (-.1, .36), (.9, .36), (.9, -.36), (-.1, -.36), (-.1, -.8)], .4, m, bev=.13, seg=8)
+def hp(m): bloc(-.62, 0, 0, .5, .5, .62, m, .12, seg=6); maille(lambda b: bmesh.ops.create_cone(b, cap_ends=True, segments=48, radius1=.28, radius2=.78, depth=.62), (-.2, 0, 0), (0, PI / 2, 0), m, .09, 6)
+@ic('#1fa8f0')
+def i_son(m): hp(m); [fil([(.28 + r * math.cos(a), 0, r * math.sin(a)) for a in (-.85, -.4, 0, .4, .85)], .085, laque('#ffc91f')) for r in (.22, .52)]
+@ic('#8e97ad')
+def i_muet(m): hp(m); [fil([(.38, 0, s * .3), (.95, 0, -s * .3)], .1, laque('#ff4a5e')) for s in (-1, 1)]
+@ic('#8f55ff')
+def i_bruits(m): plaque(arrondi(1.9, 1.25, .42), .42, m, (0, 0, .15), bev=.13, seg=8); plaque([(-.5, 0), (.02, 0), (-.55, -.5)], .34, m, (0, 0, -.4), bev=.09); texte('POP', 0, -.24, .15, .72, B(), .05, .02)
+@ic('#ff9a1f')
+def i_vibre(m): bloc(0, 0, 0, .8, .26, 1.5, m, .13, (0, .2, 0), 8); bloc(0, -.12, .02, .6, .1, 1.12, laque('#fff2cf'), .05, (0, .2, 0)); [fil([(s * (.68 + .1 * k), 0, -.32 - .1 * k), (s * (.8 + .12 * k), 0, 0), (s * (.68 + .1 * k), 0, .32 + .1 * k)], .06, laque('#ff5f9e')) for s in (-1, 1) for k in (0, 1.8)]
+@ic('#22b573')
+def i_auto(m): cyl(0, 0, 0, .92, .36, m, rot=R90, bev=.13); plaque([(-.28, .46), (.5, 0), (-.28, -.46)], .2, B(), (0, -.2, 0), bev=.07)
+@ic('#ff4f97')
+def i_neuf(m):
+    a = np.linspace(.6, TAU - .35, 9); fil([(.62 * math.cos(q), 0, .62 * math.sin(q)) for q in a], .17, m); plaque([(-.36, .0), (.36, .0), (0, .5)], .3, m, (.62 * math.cos(.45), 0, .62 * math.sin(.45) - .2), (0, PI - .3, 0), .07)
+@ic('#4a5bd8')
+def i_ambiance(m): [bille(x, 0, z, r, m) for x, z, r in ((-.45, .0, .4), (.1, .2, .52), (.58, -.02, .36), (0, -.1, .4))]; [bille(x, -.1, -.68, .12, laque('#5fd8ff'), (.8, .8, 1.4)) for x in (-.45, .05, .52)]
+@ic('#3f8cff')
+def i_pluie(m): plaque([(.62 * math.sin(a) * math.sin(a / 2) ** 1.1 * 1.05, .95 * math.cos(a)) for a in np.linspace(0, TAU, 60, endpoint=False)], .5, m, bev=.16, seg=8); bille(-.2, -.27, -.38, .13, B(), (.8, .4, 1.4), (0, .4, 0))
+@ic('#16b8c9')
+def i_mer(m): [fil([(x, 0, z + .16 * math.sin(x * 4.4 + p)) for x in np.linspace(-.85, .85, 9)], .15, q) for z, p, q in ((.5, 0, laque('#7fe8ee')), (0, .8, m), (-.5, 1.6, laque('#1f7fd8')))]
+@ic('#ff6a1f')
+def i_feu(m): p = lambda k: [(k * (.72 * math.sin(a) * math.sin(a / 2) ** 1.2 + .22 * math.cos(a / 2) ** 4), k * math.cos(a)) for a in np.linspace(0, TAU, 60, endpoint=False)]; plaque(p(1), .45, m, bev=.14, seg=8); plaque(p(.55), .3, laque('#ffd21f'), (0, -.2, -.35), bev=.09, seg=6)
+@ic('#ffb04a')
+def i_chat(m): o = sq.chat('calme')
+@ic('#2faa4f')
+def i_foret(m): cyl(0, 0, -.75, .16, .45, laque('#9a5f35')); [cyl(0, 0, z, r, .72, m, .05, .06) for r, z in ((.8, -.3), (.64, .14), (.46, .56))]
+@ic('#3a2340')
+def i_contraste(m): cyl(0, 0, 0, .9, .34, B(), rot=R90, bev=.1); plaque([(.0, -.9)] + [(.9 * math.cos(a), .9 * math.sin(a)) for a in np.linspace(-PI / 2, PI / 2, 30)], .40, m, bev=.03)
+@ic('#7a4dff')
+def i_calme(m): plaque([(.86 * math.cos(a), .86 * math.sin(a)) for a in np.linspace(.75, TAU - .75, 40)] + [(.50 + .60 * math.cos(a), .60 * math.sin(a)) for a in np.linspace(TAU - 1.5, 1.5, 28)], .42, m, bev=.03, seg=5); plaque(etoile(.3, .55), .26, laque('#ffd21f'), (.5, -.1, .0), bev=.07)
+def icone(nom): vider(); studio(1.0); c, f = I[nom]; f(laque(c)); camera((0, -9.6, 1.5), (0, 0, 0), 128 if nom != 'chat' else 118); rendre(f'{D}/icones/{nom}.webp', 160, spp=48)
+def favicon(): vider(); studio(); sq.pieuvre('calme'); camera((0, -9.6, 1.5), (0, 0, .1), 118); rendre(f'{D}/favicon.png', 192, spp=48)
+def partage():                                                      # image de partage 1200×630
+    vider(); bloc(0, 2.2, 0, 40, .2, 30, mat(JAUNE, .6)); bloc(0, 0, -2.1, 40, 8, .2, mat(JAUNE, .6))
+    for n, x, y, e in (('chat', -2.9, 0, .8), ('pieuvre', -1.05, -.6, .82), ('grenouille', .85, 0, .8), ('fraise', 2.75, -.5, .78)): groupe(lambda: sq.S[n]('calme'), (x, y, -1.3), (0, 0, x * -.05), e)
+    cs = ['#ff3f6d', '#ff7a1f', '#ffffff', '#35c95a', '#22aef0', '#8f55ff']; x = -3.0
+    for k, (l, w) in enumerate((('B', 1.0), ('Ó', 1.12), ('P', 1.3), ('P', 1.0), ('O', 1.12), ('P', .9))): texte(l, x + .5, .6, 1.05, 1.45, mat(cs[k], .22, coat=.8, sss=.12), .12, .11); x += w
+    lampe((-4, -8, 7), 4, 1250, '#fff4e4'); lampe((6, -7, 1), 5, 350, '#ffe6f2'); monde('#ffffff', .6); camera((0, -17, 1.4), (0, 0, -.1), 74); rendre(f'{D}/partage.png', 1200, 630, spp=48, transparent=False)
+TOUT = {'logo': logo, 'favicon': favicon, 'partage': partage, **{'niche-' + n: (lambda n=n: niche(n)) for n in NICHES}, **{'fond-' + n: (lambda n=n: fond(n)) for n in NICHES}, **{'icone-' + n: (lambda n=n: icone(n)) for n in I}}
+if __name__ == '__main__':
+    for n in arguments()[1:] or TOUT: TOUT[n]()
