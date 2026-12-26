@@ -2,7 +2,7 @@
 # blender -b --factory-startup -P vignettes.py -- <dossier rendus>
 import bpy, os, sys, glob, json, numpy as np
 D = os.path.abspath(sys.argv[sys.argv.index('--') + 1]); T = 144; os.makedirs(f'{D}/vignettes', exist_ok=True)
-MODELES = {'squishy': ('squishies', '-calme'), 'slime': ('slime', ''), 'bulles': ('bulles', '-a'), 'popit': ('popit', '-a'), 'clavier': ('clavier', '-a'), 'coquille': ('coquilles', ''), 'sable': ('sable', '-a'), 'gelee': ('gelee', '')}   # crème et dominos : ateliers.py
+MODELES = {'squishy': ('squishies', '-calme'), 'slime': ('slime', ''), 'bulles': ('bulles', '-a'), 'popit': ('popit', '-a'), 'clavier': ('clavier', '-a'), 'coquille': ('coquilles', ''), 'sable': ('sable', '-a'), 'gelee': ('gelee', ''), 'papier': ('papier', '-devant'), 'jet': ('jet', '-b'), 'film': ('film', ''), 'presse': ('presse', '-0'), 'cire': ('cire', '-0')}   # crème et dominos : ateliers.py
 s = bpy.context.scene; s.view_settings.view_transform = 'Standard'; s.render.image_settings.file_format = 'WEBP'; s.render.image_settings.color_mode = 'RGBA'; s.render.image_settings.quality = 86
 def lire(f): im = bpy.data.images.load(f); im.alpha_mode = 'STRAIGHT'; w, h = im.size; x = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(x); return x.reshape(h, w, 4)
 def ecrire(x, f):
@@ -17,7 +17,7 @@ def cadrer(x):                                                      # recadre su
 for j, (d, fin) in MODELES.items():
     for f in glob.glob(f'{D}/{d}/*{fin}.webp'):
         n = os.path.basename(f)[:-5]; n = n[:len(n) - len(fin)] if fin else n
-        if '-' in n: continue
+        if '-' in n or n.startswith('film'): continue
         ecrire(reduire(cadrer(lire(f)), T), f'{D}/vignettes/{j}-{n}.webp')
 for n in ('pasteque', 'ocean', 'glace'):                            # savon : trois cubes empilés
     o = np.zeros((288, 288, 4), np.float32)

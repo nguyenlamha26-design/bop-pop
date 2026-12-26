@@ -42,6 +42,14 @@ const Sons = (() => {
     frot.g.gain.setTargetAtTime(Math.min(.5, force), ctx.currentTime, .06); frot.s.playbackRate.setTargetAtTime(.7 + Math.min(.5, force) * .7, ctx.currentTime, .1);
   }
   function arreterFrottement() { if (frot) { const f = frot; frot = null; f.g.gain.setTargetAtTime(0, ctx.currentTime, .05); f.s.stop(ctx.currentTime + .4); } }
+  // Boucles des machines (moteur, jet d'eau…) : une seule lecture par son, dont on règle la force et la hauteur.
+  const boucles = {};
+  function boucle(nom, force, ton = 1) {
+    if (!ctx || !tampons[nom]) { if (force > 0) charger(nom); return; }
+    let b = boucles[nom]; if (!b) { if (!force) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = tampons[nom]; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(sortie); s.start(); b = boucles[nom] = { s, g }; }
+    b.g.gain.setTargetAtTime(force, ctx.currentTime, .05); b.s.playbackRate.setTargetAtTime(ton, ctx.currentTime, .08);
+  }
+  function arreterBoucles() { for (const n in boucles) { const b = boucles[n]; delete boucles[n]; b.g.gain.setTargetAtTime(0, ctx.currentTime, .05); b.s.stop(ctx.currentTime + .4); } }
   // Ambiance en boucle : deux lectures qui se fondent l'une dans l'autre.
   async function ambiance(nom) {
     if (amb) { const a = amb; amb = null; clearTimeout(a.t); a.g.gain.setTargetAtTime(0, ctx.currentTime, .3); a.src.forEach((s) => { try { s.stop(ctx.currentTime + 2); } catch { /* déjà arrêté */ } }); }
@@ -57,6 +65,6 @@ const Sons = (() => {
     tour(ctx.currentTime + .05);
   }
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else ctx.resume().catch(() => {}); });
-  return { reveiller, charger, jouer, frotter, arreterFrottement, ambiance, tampons, etat: () => ctx && ctx.state, surErreur: (f) => (erreur = f),
+  return { reveiller, charger, jouer, frotter, arreterFrottement, boucle, arreterBoucles, ambiance, tampons, etat: () => ctx && ctx.state, surErreur: (f) => (erreur = f),
     set muet(m) { muet = m; regler(); }, set volume(v) { vol = v; regler(); }, set volumeAmbiance(v) { volAmb = v; regler(); } };
 })();

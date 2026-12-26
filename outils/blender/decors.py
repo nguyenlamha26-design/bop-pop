@@ -1,8 +1,8 @@
-# BÓP POP — logo, étagère (12 niches), fonds de jeu, icônes. blender -b --factory-startup -P decors.py -- <dossier> [noms…]
+# BÓP POP — logo, étagère (17 niches), fonds de jeu, icônes. blender -b --factory-startup -P decors.py -- <dossier> [noms…]
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base import *
 from base import arguments
-import squishies as sq, planches as pl, ateliers as at
+import squishies as sq, planches as pl, ateliers as at, machines as mc
 D = arguments()[0] if arguments() else '.'
 def groupe(f, loc=(0, 0, 0), rot=(0, 0, 0), e=1):
     av = set(bpy.data.objects); f(); bpy.context.view_layer.update(); k = relier(bpy.data.objects.new('g', None))
@@ -64,12 +64,33 @@ def p_gelee():
     at.groupe(orange, (-.68, -.55, -.52), 1, (-.12, 0, .1)); at.groupe(kiwi, (.42, -.78, -.63), 1, (-.12, 0, -.1))
 def p_dominos():
     for k, (n, t) in enumerate(zip(['rouge', 'orange', 'jaune', 'vert', 'bleu'], [58, 46, 32, 12, 0])): o = at.pose_domino(at.domino(*at.DOMINOS[n]), 0, 0, 0, t); o.matrix_world = Matrix.Translation(((k - 2.1) * .52, (k - 2) * -.16, -.9)) @ Matrix.Rotation(-.5, 4, 'Z') @ Matrix.Scale(1.45, 4) @ o.matrix_world
+def p_papier():
+    mc.bac('#2fb6ff'); mc.tete('#2fb6ff'); plaque(arrondi(1.0, .9, .03), .02, mat('#fff6f9', .7), (0, 0, .72), bev=.004); plaque(coeur(.24), .04, laque('#ff3f6d'), (0, -.02, .78), bev=.012); random.seed(3); cs = ['#ffffff', '#ff9cc0', '#ffffff', '#ffd23a']
+    for k in range(13): x = -.54 + k * .09; a, f = random.uniform(.02, .05), random.uniform(0, 6); L = random.uniform(.5, .82); c = mat(cs[k % 4], .7, coat=0); [bloc(x + a * math.sin(h * 1.1 + f), -.02 - .02 * (k % 2), -.12 - L * h / 9, .06, .012, L / 9 + .012, c, .003, (0, -a * 1.1 * math.cos(h * 1.1 + f) * 9 / L * .8, 0)) for h in range(9)]
+def p_jet():
+    mc.o_cochon(); b = mat('#ffffff', .25, coat=.6, sss=.1); random.seed(5); [bille(random.uniform(-.42, .42), -.3 + random.uniform(-.2, .2), .62 + random.uniform(-.08, .14), random.uniform(.1, .21), b) for _ in range(16)]
+    v = mat('#ffffff', .05, coat=1, trans=.9, ior=1.1); [bille(x, y, z, r, v) for x, y, z, r in ((-1.0, -.5, .35, .16), (1.02, -.4, .1, .2), (.95, -.5, .62, .1), (-1.08, -.5, -.2, .1), (-.85, -.6, .78, .09))]; [bille(x, -.75, -.98, r, b, (1.3, 1, .7)) for x, r in ((-.85, .2), (.8, .24), (-.4, .15), (.3, .16))]
+def p_film():
+    mc.ecran('tele'); w, h = 1.62, 1.14; n = 90; g = np.linspace(-1, 1, n); vs = []; R = .17
+    for v in g:                                                      # film dont le coin s'enroule
+        for u in g:
+            x, z = u * w / 2, v * h / 2; s = (x - z) * .7071 - .16; t = max(0, s); a = t / R; dx = (R * math.sin(min(a, PI)) - max(0, t - PI * R)) - t if t else 0; y = -.09 - (R * (1 - math.cos(min(a, PI))) if t else 0); vs.append((x + dx * .7071, y, z - dx * .7071))
+    fs = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(n - 1) for i in range(n - 1)]; me = bpy.data.meshes.new('f'); me.from_pydata(vs, [], fs); U, V = np.meshgrid(g, g); a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); c = np.ones((n * n, 4), np.float32); c[:, :3] = degrade((np.sin((U + V * .7) * 5) + 1) / 2, ['#ff9fdc', '#fff08a', '#8ff0cc', '#8fc0ff', '#c79cff']).reshape(-1, 3); a.data.foreach_set('color', c.ravel()); pose(relier(bpy.data.objects.new('f', me)), mat('#ffffff', .16, coat=1, alpha=.86, attr='Col'))
+def p_presse():
+    av = set(bpy.data.objects); mc.e_burger(); mc.ecraser(.42, 'burger', av)
+    for o in bpy.data.objects:
+        if o not in av: o.location.z += mc.SOL
+    mc.cadre_presse(); at.groupe(mc.piston, (0, 0, mc.SOL + .85 * (1 - .86 * .42) - .275), 1)
+def p_cire():
+    at.groupe(lambda: mc.enveloppe('rouge'), (0, .25, 0), 1.12, (PI / 2 - .12, 0, 0)); at.groupe(lambda: mc.sceau('rouge', 0), (0, .08, -.08), .52, (PI / 2 - .12, 0, 0)); at.groupe(mc.tampon_, (.72, -.75, -.96), .95, (0, .0, 0)); at.groupe(lambda: mc.sceau('or', 1), (-.72, -.62, -.9), .42, (.5, 0, .2))
 NICHES = {'squishy': ('#ff5a4f', lambda: groupe(lambda: sq.chat('calme'), (0, .3, 0), (0, 0, -.12), .95)), 'slime': ('#ff9fd0', lambda: groupe(p_slime, (0, 0, 0), (0, 0, 0), .98)),
     'bulles': ('#1fb8f0', lambda: groupe(p_bulles, (0, .1, -.02), (-.16, 0, .16), 1.04)), 'popit': ('#7a4dff', lambda: groupe(p_popit, (0, .1, -.02), (-.14, 0, -.16), 1.04)),
     'clavier': ('#17b897', lambda: groupe(p_clavier, (0, 0, -.12), (-.35, 0, .16), 1.06)), 'savon': ('#8ee35c', lambda: groupe(p_savon, (0, .1, -.18), (0, 0, .48), .94)),
     'billes': ('#ff6fae', lambda: groupe(p_billes, (0, .1, 0), (0, 0, 0), 1.04)), 'coquille': ('#ff8a1f', lambda: groupe(p_coquille, (0, .1, 0), (0, 0, .1), .84)),
     'sable': ('#2f86f5', lambda: groupe(p_sable, (0, .1, 0), (0, 0, 0), .98)), 'creme': ('#ff6a86', lambda: groupe(p_creme, (0, .1, 0), (0, 0, 0), 1.02)),
-    'gelee': ('#12a874', lambda: groupe(p_gelee, (0, .2, 0), (0, 0, 0), .98)), 'dominos': ('#8a4df5', lambda: groupe(p_dominos, (0, .1, 0), (0, 0, 0), .95))}
+    'gelee': ('#12a874', lambda: groupe(p_gelee, (0, .2, 0), (0, 0, 0), .98)), 'dominos': ('#8a4df5', lambda: groupe(p_dominos, (0, .1, 0), (0, 0, 0), .95)),
+    'papier': ('#ff8a3c', lambda: groupe(p_papier, (0, .1, 0), (0, 0, 0), 1.0)), 'jet': ('#19b5e8', lambda: groupe(p_jet, (0, .1, 0), (0, 0, 0), .98)), 'film': ('#ff7ab8', lambda: groupe(p_film, (0, .1, 0), (0, 0, 0), 1.06)),
+    'presse': ('#2fc08a', lambda: groupe(p_presse, (0, .2, 0), (0, 0, 0), 1.06)), 'cire': ('#5a5cf0', lambda: groupe(p_cire, (0, .2, 0), (0, 0, 0), 1.0))}
 JAUNE = '#ffcb1f'
 def niche(nom):
     vider(); c, f = NICHES[nom]; W, P = 2.75, 1.7; ext = arrondi(3.0, 3.0, .5, 14); inn = arrondi(W, W, .42, 14); n = len(inn); m = mat(c, .55, coat=.1)
@@ -90,7 +111,7 @@ def logo():
         x += w
     camera((0, -14, 1.6), (0, 0, .06), 72); rendre(f'{D}/logo.webp', 1200, 460, spp=64)
 def fond(nom):                                                      # grand décor coloré : centre libre, objets au bord
-    vider(); c = NICHES[nom][0]; m = mat(c, .7, coat=0); cs = {'squishy': ['#ff8a7f', '#ffd23a', '#ffb3c7'], 'slime': ['#a65bff', '#ff7fc4', '#fff0a0'], 'bulles': ['#7fdcff', '#ffe14d', '#ff8fc0'], 'popit': ['#a98bff', '#ff6fb0', '#ffd23a'], 'clavier': ['#6fe3c4', '#ffb03a', '#fff3d6'], 'savon': ['#4fb83f', '#ff5f7e', '#fff4e0'], 'billes': ['#ffb0d2', '#ffcf2e', '#5fd0f0'], 'coquille': ['#ffb35c', '#ffe14d', '#ff5f9e'], 'sable': ['#7fc4ff', '#ffd98a', '#ff7a59'], 'creme': ['#ffb0c0', '#fff3d6', '#ffd23a'], 'gelee': ['#5fe0a8', '#ffb03a', '#ff5f7e'], 'dominos': ['#bfa0ff', '#ffd23a', '#ff6fb0']}[nom]
+    vider(); c = NICHES[nom][0]; m = mat(c, .7, coat=0); cs = {'squishy': ['#ff8a7f', '#ffd23a', '#ffb3c7'], 'slime': ['#a65bff', '#ff7fc4', '#fff0a0'], 'bulles': ['#7fdcff', '#ffe14d', '#ff8fc0'], 'popit': ['#a98bff', '#ff6fb0', '#ffd23a'], 'clavier': ['#6fe3c4', '#ffb03a', '#fff3d6'], 'savon': ['#4fb83f', '#ff5f7e', '#fff4e0'], 'billes': ['#ffb0d2', '#ffcf2e', '#5fd0f0'], 'coquille': ['#ffb35c', '#ffe14d', '#ff5f9e'], 'sable': ['#7fc4ff', '#ffd98a', '#ff7a59'], 'creme': ['#ffb0c0', '#fff3d6', '#ffd23a'], 'gelee': ['#5fe0a8', '#ffb03a', '#ff5f7e'], 'dominos': ['#bfa0ff', '#ffd23a', '#ff6fb0'], 'papier': ['#ffc07a', '#fff3d6', '#5fc8ff'], 'jet': ['#9fe6ff', '#ffffff', '#ffd23a'], 'film': ['#ffc0dc', '#c9a0ff', '#ffe27a'], 'presse': ['#8fe6c0', '#ffd23a', '#ff8fa6'], 'cire': ['#9aa0ff', '#ffd23a', '#ff7a8f']}[nom]
     bloc(0, 1.2, 0, 40, .2, 30, m); random.seed(nom); ms = [mat(q, .45, coat=.35, sss=.1) for q in cs] + [mat(c, .5, coat=.2)]; mis = []
     for k in range(400):
         x, z = random.uniform(-8.4, 8.4), random.uniform(-5.4, 5.4); r = random.choice([.22, .35, .5, .75, 1.15])

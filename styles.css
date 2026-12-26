@@ -96,6 +96,8 @@ legend { font-weight: 800; font-size: 1.2rem; padding: 0; margin-bottom: .4rem; 
 .contraste .etagere button { box-shadow: 0 0 0 4px #000; background: #fff; border-radius: 1.4rem; }
 
 @media (max-width: 760px) { .etagere { grid-template-columns: repeat(2, 1fr); } }
+.etagere li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc((100% - 3 * clamp(.4rem, 1.2vw, 1rem)) / 4); }
+@media (max-width: 760px) { .etagere li:last-child:nth-child(odd) { width: calc((100% - clamp(.4rem, 1.2vw, 1rem)) / 2); } }
 @media (max-width: 620px) {
   .barre { flex-wrap: wrap; justify-content: space-between; }
   .titre { order: 3; flex: 0 0 100%; }

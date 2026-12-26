@@ -18,7 +18,11 @@ BANQUES = {
     'sable':    [('3202', .42, 16), ('0208', .36, 10)],
     'tranche':  [('2068', .5, 6), ('1598', .45, 1), ('1247', .5, 3)],
     'domino':   [('0541', .11, 16), ('2895', .2, 1)],
+    'papier':   [('0671', .42, 12), ('1220', .5, 2)],
+    'ecrase':   [('0118', .55, 4), ('1274', .45, 10)],
 }
+#          boucle continue : (enregistrement, début, durée), la fin fondue dans le début
+BOUCLES = {'moteur': ('1753', 2, 4), 'jet': ('1302', 24, 5), 'adhesif': ('0297', 2.6, 4), 'treuil': ('0708', 12, 4)}
 AMBIANCES = {'pluie': ('1289', 5, 30), 'mer': ('0266', 6, 40), 'feu': ('2857', 6, 32), 'chat': ('1010', 30, 30), 'foret': ('0699', 4, 30)}
 
 def lire(n):
@@ -44,6 +48,10 @@ for nom, src in BANQUES.items():
     for c in clips: pos.append([round(t / R, 4), round(len(c) / R, 4)]); z = np.zeros(int(.03 * R)); tout += [c, z]; t += len(c) + len(z)
     with wave.open(os.path.join(OUT, nom + '.wav'), 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((np.concatenate(tout) * 32767).astype('<i2').tobytes())
     infos[nom] = pos; print(nom, len(clips), 'sons', round(t / R, 1), 's', flush=True)
+for nom, (n, deb, dur) in BOUCLES.items():
+    x = lire(n)[int(deb * R):int((deb + dur + .5) * R)]; k = int(.5 * R); u = np.linspace(0, np.pi / 2, k); x[:k] = x[:k] * np.sin(u) + x[-k:] * np.cos(u); x = x[:-k]; x = np.tanh(x * .14 / np.sqrt((x ** 2).mean())) * .9
+    with wave.open(os.path.join(OUT, nom + '.wav'), 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((x * 32767).astype('<i2').tobytes())
+    infos[nom] = [[0, round(len(x) / R, 4)]]; print(nom, 'boucle', flush=True)
 for nom, (n, deb, dur) in AMBIANCES.items():
     x = lire(n)[deb * R:(deb + dur) * R]; r = np.sqrt((x ** 2).mean()); x = np.tanh(x * .11 / r)
     s = aud.Sound.buffer(x.astype(np.float32).reshape(-1, 1), R)

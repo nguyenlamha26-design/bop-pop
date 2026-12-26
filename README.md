@@ -15,6 +15,11 @@ Aucune installation, aucun compte, aucune bibliothèque : des fichiers à ouvrir
 | Crème fouettée | 4 | rosettes et garnitures posées une à une |
 | Gelées à trancher | 4 | polygones coupés en deux à chaque trait |
 | Dominos | 3 | 16 directions × 6 inclinaisons par couleur, chacun pousse le suivant |
+| Déchiqueteuse | 4 | la feuille ressort en 18 rubans qui s'entassent dans le bac (`machines.js`) |
+| Nettoyage au jet | 4 | deux images (sale, propre) et un masque effacé au jet |
+| Film à peler | 3 | pli calculé entre le coin et le doigt, quatre films par objet |
+| Presse | 4 | huit étapes d'écrasement rendues par objet |
+| Sceaux de cire | 4 | flaque qui grandit, puis un des quatre motifs tamponné |
 
 ## Accessibilité
 
@@ -38,6 +43,7 @@ blender -b --factory-startup -P squishies.py  -- ../../rendus [chat panda… coq
 blender -b --factory-startup -P planches.py   -- ../../rendus [popit-arc bulles-rond clavier-mer savon-ocean…]
 blender -b --factory-startup -P slimes.py     -- ../../rendus [galaxie…]
 blender -b --factory-startup -P ateliers.py   -- ../../rendus [sable-lagon creme-choco gelee-kiwi domino-rouge tapis…]
+blender -b --factory-startup -P machines.py   -- ../../rendus [papier-lettre jet-cochon film-miroir film0 presse-burger bati cire-rouge…]
 blender -b --factory-startup -P decors.py     -- ../../rendus [logo niche-slime fond-slime icone-son partage…]
 blender -b --factory-startup -P vignettes.py  -- ../../rendus     (en dernier : vignettes et partage.jpg)
 ```
@@ -48,7 +54,7 @@ blender -b --factory-startup -P vignettes.py  -- ../../rendus     (en dernier : 
 ## Sons
 
 Vrais enregistrements de [BigSoundBank](https://bigsoundbank.com) (Joseph Sardin, licence CC0), découpés par `outils/sons.py` :
-0150, 0208, 0229, 0266, 0462, 0495, 0541, 0699, 0775, 0778, 0879, 0928, 1010, 1074, 1247, 1261, 1262, 1289, 1598, 2068, 2205 à 2208, 2857, 2895, 3069, 3070, 3071, 3073, 3202, 3331 à 3338.
+0118, 0150, 0208, 0229, 0266, 0297, 0462, 0495, 0541, 0671, 0699, 0708, 0775, 0778, 0879, 0928, 1010, 1074, 1220, 1247, 1261, 1262, 1274, 1289, 1302, 1598, 1753, 2068, 2205 à 2208, 2857, 2895, 3069, 3070, 3071, 3073, 3202, 3331 à 3338.
 
 ## Publier
 
