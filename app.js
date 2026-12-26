@@ -18,6 +18,16 @@ const JOUETS = {                                                      // modèle
   film: { modeles: ['miroir', 'tablette', 'tele'], sons: ['adhesif', 'popit', 'billes'], creer: (j, m) => new Film(j, m), couleur: '#ff7ab8', taille: .96 },
   presse: { modeles: ['canette', 'burger', 'cadeau', 'gateau'], sons: ['ecrase', 'treuil', 'slime', 'coquille', 'mou'], creer: (j, m) => new Presse(j, m), couleur: '#2fc08a', taille: .96 },
   cire: { modeles: ['rouge', 'or', 'menthe', 'violet'], sons: ['slime', 'popit', 'mou', 'mousse', 'papier'], creer: (j, m) => new Cire(j, m), couleur: '#5a5cf0', taille: 1 },
+  the: { modeles: ['brun', 'matcha', 'taro', 'fraise'], sons: ['paille', 'aspire', 'billes', 'slime'], creer: (j, m) => new The(j, m), couleur: '#ffb04f', taille: 1 },
+  brulee: { modeles: ['vanille', 'choco', 'matcha', 'fraise'], sons: ['jet', 'coquille', 'savon', 'billes', 'sable'], creer: (j, m) => new Brulee(j, m), couleur: '#ff6b5a', taille: .98 },
+  popcorn: { modeles: ['beurre', 'caramel', 'fraise', 'arc'], sons: ['popcorn', 'jet', 'mou', 'billes'], creer: (j, m) => new Popcorn(j, m), couleur: '#2fbfe0', taille: 1 },
+  ballon: { modeles: ['fete', 'chat', 'coeur', 'etoile'], sons: ['souffle', 'eclate', 'couine'], creer: (j, m) => new Ballons(j, m), couleur: '#5fc8ff', taille: 1 },
+  zip: { modeles: ['jean', 'bonbon', 'monstre', 'nuit'], sons: ['zip', 'couine', 'bouton'], creer: (j, m) => new Zip(j, m), couleur: '#ffc22e', taille: .92 },
+  toupie: { modeles: ['arc', 'fleur', 'patte', 'galaxie'], sons: ['roue', 'bouton'], creer: (j, m) => new Toupie(j, m), couleur: '#18bfa0', taille: .98 },
+  boutons: { modeles: ['fusee', 'bonbon', 'ferme'], sons: ['bouton', 'sonnette'], creer: (j, m) => new Boutons(j, m), couleur: '#ff8f2e', taille: .96 },
+  poterie: { modeles: ['ocean', 'corail', 'jade', 'nuit'], sons: ['roue', 'mousse', 'slime'], creer: (j, m) => new Poterie(j, m), couleur: '#a6c94a', taille: 1 },
+  carillon: { modeles: ['etoiles', 'chats', 'barres', 'cloches'], sons: ['note'], creer: (j, m) => new Carillon(j, m), couleur: '#38348c', taille: 1 },
+  crayon: { modeles: ['soleil', 'rose', 'menthe', 'arc'], sons: ['taille', 'billes'], creer: (j, m) => new Crayon(j, m), couleur: '#ff86b0', taille: 1 },
 };
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const Memoire = { lire(k, d) { try { return JSON.parse(localStorage.getItem('bop.' + k)) ?? d; } catch { return d; } }, ecrire(k, v) { try { localStorage.setItem('bop.' + k, JSON.stringify(v)); } catch { /* stockage bloqué */ } } };
@@ -25,7 +35,7 @@ const doucement = matchMedia('(prefers-reduced-motion: reduce)').matches, contra
 const R = { muet: false, volume: 85, volAmb: 50, amb: 'rien', auto: false, bruits: true, vibre: true, calme: doucement, contraste: contrasteSys, ...Memoire.lire('reglages', {}), auto: false };
 let langue = [new URLSearchParams(location.search).get('lang'), Memoire.lire('langue'), ...(navigator.languages || []).map((l) => l.slice(0, 2)), 'fr'].find((l) => TEXTES[l]);
 let T = TEXTES[langue];
-const nomModele = (jouet, m) => T.noms[{ slime: m + '-s', popit: m + '-p', dominos: m + '-p', creme: m + '-s', cire: m + '-c' }[jouet]] || T.noms[m];
+const nomModele = (jouet, m) => T.noms[{ slime: m + '-s', popit: m + '-p', dominos: m + '-p', creme: m + '-s', cire: m + '-c', the: m + '-t', brulee: m + '-t', popcorn: m + '-t', ballon: m + '-b', zip: m + '-z', toupie: m + '-f', boutons: m + '-m', poterie: m + '-e', carillon: m + '-n', crayon: m + '-y' }[jouet]] || T.noms[m];
 
 // ---- le jeu en cours, partagé avec les jouets
 const Jeu = {
@@ -39,6 +49,7 @@ const Jeu = {
   },
   vibrer(ms) { if (R.vibre && navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(ms); },
   compter() { this.total = (this.total || 0) + 1; },
+  dire(t) { if (!(performance.now() < this.annonce)) $('#message').textContent = t; },
   reste(n) { clearTimeout(this.tr); if (this.annonce && performance.now() < this.annonce) return; this.tr = setTimeout(() => { if (this.id && !(performance.now() < this.annonce)) $('#message').textContent = T.reste(n); }, 160); },
   fini(quoi, qui) {
     let t = T.fini[quoi]; if (quoi === 'coquille') { this.trouves.add(qui); Memoire.ecrire('trouves', [...this.trouves]); t = `${t(T.noms[qui])} ${T.trouves(this.trouves.size, SQUISHIES.length)}`; } else if (typeof t === 'function') t = t(qui);

@@ -2,7 +2,7 @@
 # blender -b --factory-startup -P vignettes.py -- <dossier rendus>
 import bpy, os, sys, glob, json, numpy as np
 D = os.path.abspath(sys.argv[sys.argv.index('--') + 1]); T = 144; os.makedirs(f'{D}/vignettes', exist_ok=True)
-MODELES = {'squishy': ('squishies', '-calme'), 'slime': ('slime', ''), 'bulles': ('bulles', '-a'), 'popit': ('popit', '-a'), 'clavier': ('clavier', '-a'), 'coquille': ('coquilles', ''), 'sable': ('sable', '-a'), 'gelee': ('gelee', ''), 'papier': ('papier', '-devant'), 'jet': ('jet', '-b'), 'film': ('film', ''), 'presse': ('presse', '-0'), 'cire': ('cire', '-0')}   # crème et dominos : ateliers.py
+MODELES = {'squishy': ('squishies', '-calme'), 'slime': ('slime', ''), 'bulles': ('bulles', '-a'), 'popit': ('popit', '-a'), 'clavier': ('clavier', '-a'), 'coquille': ('coquilles', ''), 'sable': ('sable', '-a'), 'gelee': ('gelee', ''), 'papier': ('papier', '-devant'), 'jet': ('jet', '-b'), 'film': ('film', ''), 'presse': ('presse', '-0'), 'cire': ('cire', '-0'), 'ballon': ('ballon', '-0'), 'zip': ('zip', ''), 'boutons': ('boutons', '-b'), 'carillon': ('carillon', '-0')}   # crème et dominos : ateliers.py
 s = bpy.context.scene; s.view_settings.view_transform = 'Standard'; s.render.image_settings.file_format = 'WEBP'; s.render.image_settings.color_mode = 'RGBA'; s.render.image_settings.quality = 86
 def lire(f): im = bpy.data.images.load(f); im.alpha_mode = 'STRAIGHT'; w, h = im.size; x = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(x); return x.reshape(h, w, 4)
 def ecrire(x, f):
@@ -17,7 +17,7 @@ def cadrer(x):                                                      # recadre su
 for j, (d, fin) in MODELES.items():
     for f in glob.glob(f'{D}/{d}/*{fin}.webp'):
         n = os.path.basename(f)[:-5]; n = n[:len(n) - len(fin)] if fin else n
-        if '-' in n or n.startswith('film'): continue
+        if '-' in n or n.startswith('film') or n in ('tringle', 'barres'): continue
         ecrire(reduire(cadrer(lire(f)), T), f'{D}/vignettes/{j}-{n}.webp')
 for n in ('pasteque', 'ocean', 'glace'):                            # savon : trois cubes empilés
     o = np.zeros((288, 288, 4), np.float32)
@@ -31,6 +31,26 @@ for n, L in B.items():
     for i, (px, py) in zip(L, P):
         c = reduire(cadrer(lire(f'{D}/billes/{i}.webp')), T); a = c[..., 3:]; z = o[py:py + T, px:px + T]; z[..., :3] = c[..., :3] * a + z[..., :3] * (1 - a); z[..., 3:] = a + z[..., 3:] * (1 - a)
     ecrire(reduire(o, T), f'{D}/vignettes/billes-{n}.webp')
+# ---- jeux de douceurs.py : petites compositions
+def mettre(x, w, h):                                                 # change la taille (moyenne par blocs puis bilinéaire), alpha prémultiplié
+    p = np.concatenate([x[..., :3] * x[..., 3:], x[..., 3:]], 2); ky, kx = max(1, p.shape[0] // h), max(1, p.shape[1] // w); p = p[:p.shape[0] // ky * ky, :p.shape[1] // kx * kx]; p = p.reshape(p.shape[0] // ky, ky, p.shape[1] // kx, kx, 4).mean((1, 3))
+    for ax, t in ((0, h), (1, w)): n = p.shape[ax]; q = np.clip((np.arange(t) + .5) * n / t - .5, 0, n - 1); i = np.minimum(q.astype(int), max(0, n - 2)); f = (q - i).astype(np.float32); f = f[:, None, None] if ax == 0 else f[None, :, None]; p = np.take(p, i, ax) * (1 - f) + np.take(p, np.minimum(i + 1, n - 1), ax) * f
+    return p
+def sur(o, x, cx, cy, w, h):                                         # pose x centré en (cx, cy), fractions depuis le haut ; o prémultiplié 432 × 432
+    N = o.shape[0]; w, h = int(w * N), int(h * N); p = mettre(x, w, h); x0, y0 = int(cx * N - w / 2), int((1 - cy) * N - h / 2); a, b, c, d = max(0, y0), min(N, y0 + h), max(0, x0), min(N, x0 + w); q = p[a - y0:b - y0, c - x0:d - x0]; o[a:b, c:d] = q + o[a:b, c:d] * (1 - q[..., 3:])
+def finir(o, f): ecrire(reduire(np.concatenate([o[..., :3] / np.maximum(o[..., 3:], 1e-4), o[..., 3:]], 2), T), f'{D}/vignettes/{f}.webp')
+def vide(): return np.zeros((432, 432, 4), np.float32)
+g = lambda f: lire(f'{D}/{f}.webp')
+for n in ('brun', 'matcha', 'taro', 'fraise'): o = vide(); [sur(o, x, .5, .53, 1.22, 1.22) for x in (g(f'the/{n}'), g('the/gobelet'))]; finir(o, f'the-{n}')
+for n in ('vanille', 'choco', 'matcha', 'fraise'): o = vide(); sur(o, g(f'brulee/{n}'), .5, .5, 1.08, 1.08); k = g('brulee/caramel'); Y, X = np.mgrid[0:1000, 0:1000]; k[..., 3] *= (X - 500) * .5 - (Y - 500) < 40 + 18 * np.sin(X / 26) + 9 * np.sin(X / 9); sur(o, k, .5, .5, 1.08, 1.08); finir(o, f'brulee-{n}')
+for n in ('beurre', 'caramel', 'fraise', 'arc'): o = vide(); [sur(o, g(f'popcorn/{n}-{k}'), x, y, .6, .6) for k, x, y in ((0, .27, .3), (1, .73, .28), (2, .3, .72), (3, .72, .7))]; finir(o, f'popcorn-{n}')
+for n in ('arc', 'fleur', 'patte', 'galaxie'): o = vide(); sur(o, g(f'toupie/{n}'), .5, .5, 1, 1); sur(o, g(f'toupie/{n}-axe'), .5, .5, .391, .391); finir(o, f'toupie-{n}')
+for n in ('ocean', 'corail', 'jade', 'nuit'):
+    o = vide(); t = g(f'poterie/{n}')[8:592, 8:592]
+    for i in range(84): u = (i + .5) / 84; r = .16 + .19 * np.sin(np.clip(u * 1.32, 0, 1) * np.pi) ** 1.0 + (.12 * max(0, u - .78) / .22); sur(o, t[int(u * 580):int(u * 580) + 7], .5, .95 - .84 * u, 2 * r, .0125)
+    sur(o, g(f'poterie/{n}-bord'), .5, .11, .58, .58); finir(o, f'poterie-{n}')
+o = vide(); [sur(o, g(f'carillon/barres-{k}'), .14 + i * .18, .53, .135, 1.0) for i, k in enumerate((0, 2, 3, 5, 7))]; finir(o, 'carillon-barres')
+for n in ('soleil', 'rose', 'menthe', 'arc'): o = vide(); sur(o, g(f'crayon/{n}-c1'), .5, .3, .92, .92); sur(o, g(f'crayon/{n}-1')[:, 30:400], .5, .76, .98, .98 * 110 / 370); finir(o, f'crayon-{n}')
 if os.path.exists(f'{D}/partage.png'): x = lire(f'{D}/partage.png'); s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.color_mode = 'RGB'; ecrire(x, f'{D}/partage.jpg'); os.remove(f'{D}/partage.png')
 C = json.loads(open(f'{D}/cases.js', encoding='utf8').read().split('const CASES = ')[1].rstrip(';\n')) if os.path.exists(f'{D}/cases.js') else {}
 C.update({os.path.basename(f)[:-5]: json.load(open(f)) for f in glob.glob(f'{D}/cases/*.json')}); C = dict(sorted(C.items()))

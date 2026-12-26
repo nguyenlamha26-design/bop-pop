@@ -20,6 +20,16 @@ Aucune installation, aucun compte, aucune bibliothèque : des fichiers à ouvrir
 | Film à peler | 3 | pli calculé entre le coin et le doigt, quatre films par objet |
 | Presse | 4 | huit étapes d'écrasement rendues par objet |
 | Sceaux de cire | 4 | flaque qui grandit, puis un des quatre motifs tamponné |
+| Thé aux perles | 4 | 32 perles simulées, aspirées par la paille ; le niveau baisse (`douceurs.js`) |
+| Crème brûlée | 4 | sucre effacé au chalumeau, puis croûte découpée en 44 éclats |
+| Pop-corn | 4 | 42 grains qui sautent plus ou moins vite selon la chaleur |
+| Ballons | 4 | gonflés sous le doigt, trop gonflés ils éclatent |
+| Fermeture éclair | 4 | deux pans de tissu écartés rangée par rangée, un squishy derrière |
+| Toupie à main | 4 | vitesse et frottement ; flou continu, sans clignotement |
+| Planche de boutons | 3 | deux rendus (éteint, allumé) découpés case par case |
+| Poterie | 4 | profil de 72 rangées creusé au doigt, puis émaillé |
+| Carillon | 4 | huit vraies notes de boîte à musique, quatre airs du domaine public |
+| Taille-crayon | 4 | crayon en six angles, copeaux qui s'entassent |
 
 ## Accessibilité
 
@@ -44,6 +54,7 @@ blender -b --factory-startup -P planches.py   -- ../../rendus [popit-arc bulles-
 blender -b --factory-startup -P slimes.py     -- ../../rendus [galaxie…]
 blender -b --factory-startup -P ateliers.py   -- ../../rendus [sable-lagon creme-choco gelee-kiwi domino-rouge tapis…]
 blender -b --factory-startup -P machines.py   -- ../../rendus [papier-lettre jet-cochon film-miroir film0 presse-burger bati cire-rouge…]
+blender -b --factory-startup -P douceurs.py   -- ../../rendus [the-taro gobelet brulee-vanille popcorn-arc ballon-chat zip-jean toupie-arc boutons-fusee poterie-jade carillon-chats crayon-rose…]
 blender -b --factory-startup -P decors.py     -- ../../rendus [logo niche-slime fond-slime icone-son partage…]
 blender -b --factory-startup -P vignettes.py  -- ../../rendus     (en dernier : vignettes et partage.jpg)
 ```
@@ -54,7 +65,7 @@ blender -b --factory-startup -P vignettes.py  -- ../../rendus     (en dernier : 
 ## Sons
 
 Vrais enregistrements de [BigSoundBank](https://bigsoundbank.com) (Joseph Sardin, licence CC0), découpés par `outils/sons.py` :
-0118, 0150, 0208, 0229, 0266, 0297, 0462, 0495, 0541, 0671, 0699, 0708, 0775, 0778, 0879, 0928, 1010, 1074, 1220, 1247, 1261, 1262, 1274, 1289, 1302, 1598, 1753, 2068, 2205 à 2208, 2857, 2895, 3069, 3070, 3071, 3073, 3202, 3331 à 3338.
+0026, 0051, 0052, 0118, 0140, 0150, 0208, 0229, 0266, 0297, 0321, 0413, 0462, 0479, 0495, 0540, 0541, 0551, 0671, 0699, 0708, 0775, 0778, 0879, 0928, 1010, 1074, 1131, 1220, 1244 à 1247, 1261, 1262, 1274, 1289, 1302, 1598, 1753, 1861, 1865 à 1872, 2068, 2205 à 2208, 2857, 2895, 3069, 3070, 3071, 3073, 3202, 3331 à 3338.
 
 ## Publier
 

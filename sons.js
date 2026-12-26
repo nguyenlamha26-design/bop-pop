@@ -20,13 +20,13 @@ const Sons = (() => {
       .then((b) => new Promise((ok, ko) => ctx.decodeAudioData(b, ok, ko))).then((t) => (tampons[nom] = t)).catch(() => { delete attente[nom]; erreur(); return null; });
   }
   // x : position gauche-droite (0 à 1) ; grave < 1 < aigu
-  function jouer(banque, { v = 1, ton = 1, x = .5, delai = 0, i = -1, filtre = 0 } = {}) {
+  function jouer(banque, { v = 1, ton = 1, x = .5, delai = 0, i = -1, filtre = 0, juste = false } = {}) {
     if (!reveiller()) return;
     const t = tampons[banque]; if (!t) { charger(banque); return; }
     if (muet) return;
     const L = BANQUES[banque]; let k = i;
     if (k < 0) { k = Math.floor(Math.random() * L.length); if (k === dernier[banque]) k = (k + 1) % L.length; dernier[banque] = k; }
-    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t; s.playbackRate.value = ton * (.94 + Math.random() * .12); g.gain.value = v;
+    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t; s.playbackRate.value = juste ? 1 : ton * (.94 + Math.random() * .12); g.gain.value = v;
     let n = s; if (filtre) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filtre; n.connect(f); n = f; }
     n.connect(g);
     if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-.8, Math.min(.8, (x - .5) * 1.5)); g.connect(p); p.connect(sortie); } else g.connect(sortie);

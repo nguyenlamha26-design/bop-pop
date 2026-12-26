@@ -24,7 +24,7 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 .rond:active { transform: translateY(4px) scale(1.04, .92); box-shadow: 0 0 0 rgb(58 24 56 / .22); }
 h1 img { display: block; width: min(560px, 88%); height: auto; margin: -1.4rem auto 0; }
 .slogan { text-align: center; font-size: clamp(1.2rem, 2.6vw, 1.6rem); font-weight: 700; margin: -1.7rem 0 1.1rem; text-wrap: balance; }
-.etagere { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(.7rem, 1.8vw, 1.4rem) clamp(.4rem, 1.2vw, 1rem); }
+.etagere { --col: 4; --ecart: clamp(.4rem, 1.2vw, 1rem); list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(.7rem, 1.8vw, 1.4rem) clamp(.4rem, 1.2vw, 1rem); }
 .etagere button { display: block; width: 100%; border-radius: 18% 18% 14% 14% / 15% 15% 10% 10%; text-align: center; }
 .etagere img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
 .etagere button:hover img, .etagere button:focus-visible img { animation: gelee .6s; }
@@ -95,9 +95,8 @@ legend { font-weight: 800; font-size: 1.2rem; padding: 0; margin-bottom: .4rem; 
 .contraste .rond, .contraste .modeles, .contraste .titre h2, .contraste .titre p, .contraste .langues { box-shadow: 0 0 0 3px #000; background: #fff; }
 .contraste .etagere button { box-shadow: 0 0 0 4px #000; background: #fff; border-radius: 1.4rem; }
 
-@media (max-width: 760px) { .etagere { grid-template-columns: repeat(2, 1fr); } }
-.etagere li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc((100% - 3 * clamp(.4rem, 1.2vw, 1rem)) / 4); }
-@media (max-width: 760px) { .etagere li:last-child:nth-child(odd) { width: calc((100% - clamp(.4rem, 1.2vw, 1rem)) / 2); } }
+.etagere li { width: calc((100% - (var(--col) - 1) * var(--ecart)) / var(--col) - .1px); }
+@media (max-width: 760px) { .etagere { --col: 2; } }
 @media (max-width: 620px) {
   .barre { flex-wrap: wrap; justify-content: space-between; }
   .titre { order: 3; flex: 0 0 100%; }
