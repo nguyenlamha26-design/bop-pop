@@ -30,6 +30,12 @@ Aucune installation, aucun compte, aucune bibliothèque : des fichiers à ouvrir
 | Poterie | 4 | profil de 72 rangées creusé au doigt, puis émaillé |
 | Carillon | 4 | huit vraies notes de boîte à musique, quatre airs du domaine public |
 | Taille-crayon | 4 | crayon en six angles, copeaux qui s'entassent |
+| Tonte du mouton | 4 | une cinquantaine de touffes de laine, qui repoussent (`fantaisies.js`) |
+| Cascade de billes | 3 | 52 picots, huit cases qui jouent chacune leur note |
+| Pendule de Newton | 4 | chocs élastiques entre cinq billes |
+| Boule à neige | 4 | 190 flocons secoués, la boîte à musique joue tant qu'il neige |
+| Jardin zen | 4 | sillons éclairés selon leur direction, râteau qui contourne les pierres |
+| Piñata | 4 | douze coups, puis éclats et pluie de bonbons |
 
 ## Accessibilité
 
@@ -55,6 +61,7 @@ blender -b --factory-startup -P slimes.py     -- ../../rendus [galaxie…]
 blender -b --factory-startup -P ateliers.py   -- ../../rendus [sable-lagon creme-choco gelee-kiwi domino-rouge tapis…]
 blender -b --factory-startup -P machines.py   -- ../../rendus [papier-lettre jet-cochon film-miroir film0 presse-burger bati cire-rouge…]
 blender -b --factory-startup -P douceurs.py   -- ../../rendus [the-taro gobelet brulee-vanille popcorn-arc ballon-chat zip-jean toupie-arc boutons-fusee poterie-jade carillon-chats crayon-rose…]
+blender -b --factory-startup -P fantaisies.py -- ../../rendus [mouton-arc cascade-espace newton-chats neige-sapin zen-nuit pinata-lama…]
 blender -b --factory-startup -P decors.py     -- ../../rendus [logo niche-slime fond-slime icone-son partage…]
 blender -b --factory-startup -P vignettes.py  -- ../../rendus     (en dernier : vignettes et partage.jpg)
 ```

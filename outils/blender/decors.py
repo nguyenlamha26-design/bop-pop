@@ -1,8 +1,8 @@
-# BÓP POP — logo, étagère (27 niches), fonds de jeu, icônes. blender -b --factory-startup -P decors.py -- <dossier> [noms…]
+# BÓP POP — logo, étagère (33 niches), fonds de jeu, icônes. blender -b --factory-startup -P decors.py -- <dossier> [noms…]
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base import *
 from base import arguments
-import squishies as sq, planches as pl, ateliers as at, machines as mc, douceurs as dc
+import squishies as sq, planches as pl, ateliers as at, machines as mc, douceurs as dc, fantaisies as fa
 D = arguments()[0] if arguments() else '.'
 def groupe(f, loc=(0, 0, 0), rot=(0, 0, 0), e=1):
     av = set(bpy.data.objects); f(); bpy.context.view_layer.update(); k = relier(bpy.data.objects.new('g', None))
@@ -114,6 +114,31 @@ def p_crayon():
     at.groupe(dc.taille_, (-.32, 0, -.1), 1.0)
     c = mat('#ffd21f', .18, coat=.9); cyl(.72, 0, -.15, .17, .6, c, rot=(0, PI / 2, 0), bev=.01, v=6); cyl(1.05, 0, -.15, .175, .12, mat('#d8dfec', .2, metal=.75, coat=1), rot=(0, PI / 2, 0), bev=.01); cyl(1.18, 0, -.15, .165, .16, laque('#ff8fae'), rot=(0, PI / 2, 0), bev=.05)
     for n, k, x, y, z, r in (('rose', 1, -.55, -.75, -.72, (1.2, 0, .3)), ('arc', 2, .35, -.8, -.7, (1.1, .4, -.3)), ('menthe', 0, .95, -.7, -.66, (1.0, 0, .8)), ('arc', 1, -.4, -.1, .78, (1.3, .3, 0))): at.groupe(lambda: dc.copeau_(n, k), (x, y, z), .42, r)
+def p_mouton():
+    fa.mouton_('creme'); random.seed(2); L = []
+    for k in range(400):
+        t, q = random.uniform(0, TAU), math.sqrt(random.random()); x, z = .78 * q * math.cos(t), -.1 + .64 * q * math.sin(t)
+        if math.hypot(x, z - .12) < .5 or any(math.hypot(x - a, z - b) < .15 for a, b in L): continue
+        L.append((x, z)); at.groupe(lambda: fa.touffe_(fa.LAINE['rose'][len(L) % 3], 2 + len(L) % 5), (x, -.5 + .42 * q * q, z), .21, (PI / 2, random.uniform(0, 6), 0))
+    for k, x in enumerate((-.17, 0, .17)): at.groupe(lambda: fa.touffe_(fa.LAINE['rose'][k], 3 + k), (x, -.45, .56 - abs(x) * .3), .2, (PI / 2, k, 0))
+    for x, z, r in ((-.95, -.88, .24), (.9, -.9, .2)): at.groupe(lambda: fa.touffe_('#ff9cc4', 4), (x, -.5, z), r, (PI / 2, 0, 0))
+def p_cascade(): fa.cascade_('bonbon'); [bille(x, -.12, z, .075, laque(c)) for x, z, c in ((-.4, .8, '#ff4f7d'), (.12, .35, '#ffb81f'), (.52, -.1, '#5fd04a'), (-.62, -.3, '#8a5cff'))]
+def p_newton():
+    fa.cadre_newton('chats'); z0 = fa.uv(0, .145)[1]; L = .55 * O_
+    for k in range(5): a = -.42 if k == 0 else 0; x = (k - 2) * .156 * O_; p = (x + L * math.sin(a), -.02, z0 - L * math.cos(a)); at.groupe(lambda: fa.bille_newton('chats', k), p, .078 * O_ / .8, (0, -a, 0)); fil([(x, 0, z0), p], .008, laque('#ffffff'))
+def p_neige():
+    fa.scene_neige('sapin'); fa.verre_neige(); random.seed(1)
+    for k in range(46): t, q = random.uniform(0, TAU), .72 * math.sqrt(random.random()); bille(q * math.cos(t), -.45, .2 + q * math.sin(t), random.uniform(.014, .03), mat('#ffffff', .5, emi=.5))
+def p_zen():
+    fa.plateau('sakura'); m = mat('#ff9fba', .8, coat=0)
+    for x, y, r in ((-.4, .34, .3), (.45, -.35, .26)): [tore(x, y, .02, r + .1 * k, .014, m) for k in range(3)]
+    [fil([(-.85, -.75 + .07 * k, .02), (-.3, -.62 + .07 * k, .02), (.0, -.78 + .07 * k, .02)], .012, m) for k in range(5)]
+    for k, x, y, e in ((0, -.4, .34, .33), (3, .45, -.35, .28)): at.groupe(lambda: fa.pierre_(k), (x, y, .2), e, (-.5, 0, 0))
+    at.groupe(fa.rateau_, (.5, .6, .12), .95, (0, 0, .5))
+def p_pinata():
+    at.groupe(lambda: fa.pinata_('lama'), (0, .1, .12), .98); random.seed(8)
+    for k in range(13): at.groupe(lambda: fa.bonbon_([0, 1, 3, 4, 5][k % 5]), (-1.05 + .175 * k, -.55 + random.uniform(-.12, .12), -.88 + random.uniform(0, .05)), .15, (1.2, random.uniform(-1, 1), random.uniform(-.6, .6)))
+O_ = 2.2
 NICHES = {'squishy': ('#ff5a4f', lambda: groupe(lambda: sq.chat('calme'), (0, .3, 0), (0, 0, -.12), .95)), 'slime': ('#ff9fd0', lambda: groupe(p_slime, (0, 0, 0), (0, 0, 0), .98)),
     'bulles': ('#1fb8f0', lambda: groupe(p_bulles, (0, .1, -.02), (-.16, 0, .16), 1.04)), 'popit': ('#7a4dff', lambda: groupe(p_popit, (0, .1, -.02), (-.14, 0, -.16), 1.04)),
     'clavier': ('#17b897', lambda: groupe(p_clavier, (0, 0, -.12), (-.35, 0, .16), 1.06)), 'savon': ('#8ee35c', lambda: groupe(p_savon, (0, .1, -.18), (0, 0, .48), .94)),
@@ -124,7 +149,9 @@ NICHES = {'squishy': ('#ff5a4f', lambda: groupe(lambda: sq.chat('calme'), (0, .3
     'presse': ('#2fc08a', lambda: groupe(p_presse, (0, .2, 0), (0, 0, 0), 1.06)), 'cire': ('#5a5cf0', lambda: groupe(p_cire, (0, .2, 0), (0, 0, 0), 1.0)),
     'the': ('#ffb04f', lambda: groupe(p_the, (0, .1, 0), (0, 0, 0), 1.02)), 'brulee': ('#ff6b5a', lambda: groupe(p_brulee, (0, .3, 0), (0, 0, 0), .98)), 'popcorn': ('#2fbfe0', lambda: groupe(p_popcorn, (0, .1, 0), (0, 0, 0), 1.04)),
     'ballon': ('#5fc8ff', lambda: groupe(p_ballon, (0, .1, 0), (0, 0, 0), 1.08)), 'zip': ('#ffc22e', lambda: groupe(p_zip, (0, .2, 0), (0, 0, 0), 1.02)), 'toupie': ('#18bfa0', lambda: groupe(p_toupie, (0, .2, 0), (0, 0, 0), 1.0)),
-    'boutons': ('#ff8f2e', lambda: groupe(p_boutons, (0, .2, 0), (-.12, 0, .1), 1.04)), 'poterie': ('#a6c94a', lambda: groupe(p_poterie, (0, .2, 0), (0, 0, 0), 1.08)), 'carillon': ('#38348c', lambda: groupe(p_carillon, (0, .1, 0), (0, 0, 0), 1.08)), 'crayon': ('#ff86b0', lambda: groupe(p_crayon, (0, .2, 0), (0, 0, 0), 1.0))}
+    'boutons': ('#ff8f2e', lambda: groupe(p_boutons, (0, .2, 0), (-.12, 0, .1), 1.04)), 'poterie': ('#a6c94a', lambda: groupe(p_poterie, (0, .2, 0), (0, 0, 0), 1.08)), 'carillon': ('#38348c', lambda: groupe(p_carillon, (0, .1, 0), (0, 0, 0), 1.08)), 'crayon': ('#ff86b0', lambda: groupe(p_crayon, (0, .2, 0), (0, 0, 0), 1.0)),
+    'mouton': ('#7fd06a', lambda: groupe(p_mouton, (0, .2, 0), (0, 0, 0), 1.06)), 'cascade': ('#4a6cf0', lambda: groupe(p_cascade, (0, .3, 0), (-.08, 0, 0), 1.04)), 'newton': ('#ffb93a', lambda: groupe(p_newton, (0, .2, 0), (0, 0, 0), 1.08)),
+    'neige': ('#5f8df2', lambda: groupe(p_neige, (0, .1, 0), (0, 0, 0), 1.06)), 'zen': ('#e58f6a', lambda: groupe(p_zen, (0, .2, 0), (PI / 2 - .3, 0, 0), 1.0)), 'pinata': ('#ff62a8', lambda: groupe(p_pinata, (0, .2, 0), (0, 0, 0), 1.08))}
 JAUNE = '#ffcb1f'
 def niche(nom):
     vider(); c, f = NICHES[nom]; W, P = 2.75, 1.7; ext = arrondi(3.0, 3.0, .5, 14); inn = arrondi(W, W, .42, 14); n = len(inn); m = mat(c, .55, coat=.1)
@@ -145,7 +172,7 @@ def logo():
         x += w
     camera((0, -14, 1.6), (0, 0, .06), 72); rendre(f'{D}/logo.webp', 1200, 460, spp=64)
 def fond(nom):                                                      # grand décor coloré : centre libre, objets au bord
-    vider(); c = NICHES[nom][0]; m = mat(c, .7, coat=0); cs = {'squishy': ['#ff8a7f', '#ffd23a', '#ffb3c7'], 'slime': ['#a65bff', '#ff7fc4', '#fff0a0'], 'bulles': ['#7fdcff', '#ffe14d', '#ff8fc0'], 'popit': ['#a98bff', '#ff6fb0', '#ffd23a'], 'clavier': ['#6fe3c4', '#ffb03a', '#fff3d6'], 'savon': ['#4fb83f', '#ff5f7e', '#fff4e0'], 'billes': ['#ffb0d2', '#ffcf2e', '#5fd0f0'], 'coquille': ['#ffb35c', '#ffe14d', '#ff5f9e'], 'sable': ['#7fc4ff', '#ffd98a', '#ff7a59'], 'creme': ['#ffb0c0', '#fff3d6', '#ffd23a'], 'gelee': ['#5fe0a8', '#ffb03a', '#ff5f7e'], 'dominos': ['#bfa0ff', '#ffd23a', '#ff6fb0'], 'papier': ['#ffc07a', '#fff3d6', '#5fc8ff'], 'jet': ['#9fe6ff', '#ffffff', '#ffd23a'], 'film': ['#ffc0dc', '#c9a0ff', '#ffe27a'], 'presse': ['#8fe6c0', '#ffd23a', '#ff8fa6'], 'cire': ['#9aa0ff', '#ffd23a', '#ff7a8f'], 'the': ['#ffd9a0', '#b98cff', '#ff8fb0'], 'brulee': ['#ffa590', '#ffe27a', '#ffc0d0'], 'popcorn': ['#8fe6f8', '#fff3c0', '#ff6f7f'], 'ballon': ['#a8e4ff', '#ffd23a', '#ff8fc0'], 'zip': ['#ffe08a', '#ff8fc0', '#6fc8ff'], 'toupie': ['#7fe6d0', '#ffd23a', '#a98bff'], 'boutons': ['#ffc07a', '#ff6fa8', '#5fd0f0'], 'poterie': ['#d0ea8a', '#ff9a7a', '#5fc8d8'], 'carillon': ['#6a62d8', '#ffd23a', '#ff8fc8'], 'crayon': ['#ffb8d0', '#ffd84a', '#8fd8ff']}[nom]
+    vider(); c = NICHES[nom][0]; m = mat(c, .7, coat=0); cs = {'squishy': ['#ff8a7f', '#ffd23a', '#ffb3c7'], 'slime': ['#a65bff', '#ff7fc4', '#fff0a0'], 'bulles': ['#7fdcff', '#ffe14d', '#ff8fc0'], 'popit': ['#a98bff', '#ff6fb0', '#ffd23a'], 'clavier': ['#6fe3c4', '#ffb03a', '#fff3d6'], 'savon': ['#4fb83f', '#ff5f7e', '#fff4e0'], 'billes': ['#ffb0d2', '#ffcf2e', '#5fd0f0'], 'coquille': ['#ffb35c', '#ffe14d', '#ff5f9e'], 'sable': ['#7fc4ff', '#ffd98a', '#ff7a59'], 'creme': ['#ffb0c0', '#fff3d6', '#ffd23a'], 'gelee': ['#5fe0a8', '#ffb03a', '#ff5f7e'], 'dominos': ['#bfa0ff', '#ffd23a', '#ff6fb0'], 'papier': ['#ffc07a', '#fff3d6', '#5fc8ff'], 'jet': ['#9fe6ff', '#ffffff', '#ffd23a'], 'film': ['#ffc0dc', '#c9a0ff', '#ffe27a'], 'presse': ['#8fe6c0', '#ffd23a', '#ff8fa6'], 'cire': ['#9aa0ff', '#ffd23a', '#ff7a8f'], 'the': ['#ffd9a0', '#b98cff', '#ff8fb0'], 'brulee': ['#ffa590', '#ffe27a', '#ffc0d0'], 'popcorn': ['#8fe6f8', '#fff3c0', '#ff6f7f'], 'ballon': ['#a8e4ff', '#ffd23a', '#ff8fc0'], 'zip': ['#ffe08a', '#ff8fc0', '#6fc8ff'], 'toupie': ['#7fe6d0', '#ffd23a', '#a98bff'], 'boutons': ['#ffc07a', '#ff6fa8', '#5fd0f0'], 'poterie': ['#d0ea8a', '#ff9a7a', '#5fc8d8'], 'carillon': ['#6a62d8', '#ffd23a', '#ff8fc8'], 'crayon': ['#ffb8d0', '#ffd84a', '#8fd8ff'], 'mouton': ['#b4ea9a', '#fff6e4', '#ff9cc4'], 'cascade': ['#8aa2ff', '#ffd23a', '#ff8fc0'], 'newton': ['#ffdc8a', '#ff8fa6', '#8fd0ff'], 'neige': ['#a8c4ff', '#ffffff', '#ffb0c8'], 'zen': ['#ffc4a6', '#fff0dc', '#8fd8b8'], 'pinata': ['#ff9cc8', '#ffd23a', '#6fd8f0']}[nom]
     bloc(0, 1.2, 0, 40, .2, 30, m); random.seed(nom); ms = [mat(q, .45, coat=.35, sss=.1) for q in cs] + [mat(c, .5, coat=.2)]; mis = []
     for k in range(400):
         x, z = random.uniform(-8.4, 8.4), random.uniform(-5.4, 5.4); r = random.choice([.22, .35, .5, .75, 1.15])

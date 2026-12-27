@@ -2,7 +2,7 @@
 # blender -b --factory-startup -P vignettes.py -- <dossier rendus>
 import bpy, os, sys, glob, json, numpy as np
 D = os.path.abspath(sys.argv[sys.argv.index('--') + 1]); T = 144; os.makedirs(f'{D}/vignettes', exist_ok=True)
-MODELES = {'squishy': ('squishies', '-calme'), 'slime': ('slime', ''), 'bulles': ('bulles', '-a'), 'popit': ('popit', '-a'), 'clavier': ('clavier', '-a'), 'coquille': ('coquilles', ''), 'sable': ('sable', '-a'), 'gelee': ('gelee', ''), 'papier': ('papier', '-devant'), 'jet': ('jet', '-b'), 'film': ('film', ''), 'presse': ('presse', '-0'), 'cire': ('cire', '-0'), 'ballon': ('ballon', '-0'), 'zip': ('zip', ''), 'boutons': ('boutons', '-b'), 'carillon': ('carillon', '-0')}   # crème et dominos : ateliers.py
+MODELES = {'squishy': ('squishies', '-calme'), 'slime': ('slime', ''), 'bulles': ('bulles', '-a'), 'popit': ('popit', '-a'), 'clavier': ('clavier', '-a'), 'coquille': ('coquilles', ''), 'sable': ('sable', '-a'), 'gelee': ('gelee', ''), 'papier': ('papier', '-devant'), 'jet': ('jet', '-b'), 'film': ('film', ''), 'presse': ('presse', '-0'), 'cire': ('cire', '-0'), 'ballon': ('ballon', '-0'), 'zip': ('zip', ''), 'boutons': ('boutons', '-b'), 'carillon': ('carillon', '-0'), 'pinata': ('pinata', '')}   # crème et dominos : ateliers.py
 s = bpy.context.scene; s.view_settings.view_transform = 'Standard'; s.render.image_settings.file_format = 'WEBP'; s.render.image_settings.color_mode = 'RGBA'; s.render.image_settings.quality = 86
 def lire(f): im = bpy.data.images.load(f); im.alpha_mode = 'STRAIGHT'; w, h = im.size; x = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(x); return x.reshape(h, w, 4)
 def ecrire(x, f):
@@ -17,7 +17,7 @@ def cadrer(x):                                                      # recadre su
 for j, (d, fin) in MODELES.items():
     for f in glob.glob(f'{D}/{d}/*{fin}.webp'):
         n = os.path.basename(f)[:-5]; n = n[:len(n) - len(fin)] if fin else n
-        if '-' in n or n.startswith('film') or n in ('tringle', 'barres'): continue
+        if '-' in n or n.startswith('film') or n in ('tringle', 'barres', 'baton'): continue
         ecrire(reduire(cadrer(lire(f)), T), f'{D}/vignettes/{j}-{n}.webp')
 for n in ('pasteque', 'ocean', 'glace'):                            # savon : trois cubes empilés
     o = np.zeros((288, 288, 4), np.float32)
@@ -51,6 +51,18 @@ for n in ('ocean', 'corail', 'jade', 'nuit'):
     sur(o, g(f'poterie/{n}-bord'), .5, .11, .58, .58); finir(o, f'poterie-{n}')
 o = vide(); [sur(o, g(f'carillon/barres-{k}'), .14 + i * .18, .53, .135, 1.0) for i, k in enumerate((0, 2, 3, 5, 7))]; finir(o, 'carillon-barres')
 for n in ('soleil', 'rose', 'menthe', 'arc'): o = vide(); sur(o, g(f'crayon/{n}-c1'), .5, .3, .92, .92); sur(o, g(f'crayon/{n}-1')[:, 30:400], .5, .76, .98, .98 * 110 / 370); finir(o, f'crayon-{n}')
+# ---- jeux de fantaisies.py
+for n in ('creme', 'rose', 'arc', 'nuit'):
+    o = vide(); sur(o, g(f'mouton/{n}'), .5, .5, 1.22, 1.22); r = np.random.default_rng(4); P = []
+    while len(P) < 46:
+        a, q = r.uniform(0, 6.283), np.sqrt(r.random()); x, y = .5 + .42 * q * np.cos(a), .56 + .34 * q * np.sin(a)
+        if np.hypot(x - .5, y - .44) > .25: P.append((x, y))
+    for i, (x, y) in enumerate(sorted(P, key=lambda p: p[1]) + [(.42, .24), (.58, .24), (.5, .21)]): sur(o, g(f'mouton/{n}-t{min(5, int(x * 6)) if n == "arc" else i % 6}'), x, y, .21, .21)
+    finir(o, f'mouton-{n}')
+for n in ('bonbon', 'espace', 'foret'): o = vide(); sur(o, g(f'cascade/{n}'), .5, .5, 1, 1); finir(o, f'cascade-{n}')
+for n in ('perles', 'chats', 'planetes', 'fruits'): o = vide(); [sur(o, g(f'newton/{n}-{k}'), x, y, .72, .72) for k, x, y in ((1, .26, .3), (3, .74, .3), (0, .5, .7))]; finir(o, f'newton-{n}')
+for n in ('chat', 'sapin', 'maison', 'ocean'): o = vide(); [sur(o, g(f'neige/{x}'), .5, .5, 1.06, 1.06) for x in (n, 'verre')]; finir(o, f'neige-{n}')
+for n, k in (('blanc', 0), ('sakura', 3), ('lagon', 1), ('nuit', 2)): o = vide(); sur(o, g(f'zen/{n}'), .5, .5, 1, 1); sur(o, g(f'zen/pierre-{k}'), .5, .5, .78, .78); finir(o, f'zen-{n}')
 if os.path.exists(f'{D}/partage.png'): x = lire(f'{D}/partage.png'); s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.color_mode = 'RGB'; ecrire(x, f'{D}/partage.jpg'); os.remove(f'{D}/partage.png')
 C = json.loads(open(f'{D}/cases.js', encoding='utf8').read().split('const CASES = ')[1].rstrip(';\n')) if os.path.exists(f'{D}/cases.js') else {}
 C.update({os.path.basename(f)[:-5]: json.load(open(f)) for f in glob.glob(f'{D}/cases/*.json')}); C = dict(sorted(C.items()))
