@@ -36,6 +36,11 @@ Aucune installation, aucun compte, aucune bibliothèque : des fichiers à ouvrir
 | Boule à neige | 4 | 190 flocons secoués, la boîte à musique joue tant qu'il neige |
 | Jardin zen | 4 | sillons éclairés selon leur direction, râteau qui contourne les pierres |
 | Piñata | 4 | douze coups, puis éclats et pluie de bonbons |
+| Machine à pince | 3 | dix peluches empilées, la pince descend quand on lâche (`trouvailles.js`) |
+| Tape-taupes | 4 | neuf trous, bestioles découpées par le bord du trou |
+| Peinture tourbillon | 4 | gouttes emportées par la rotation, cinq pots par modèle |
+| Broderie diamant | 4 | 196 gemmes, motifs partagés entre `trouvailles.js` et Blender |
+| Maïs à égrener | 4 | 98 grains, l'épi sourit une fois nu |
 
 ## Accessibilité
 
@@ -62,6 +67,7 @@ blender -b --factory-startup -P ateliers.py   -- ../../rendus [sable-lagon creme
 blender -b --factory-startup -P machines.py   -- ../../rendus [papier-lettre jet-cochon film-miroir film0 presse-burger bati cire-rouge…]
 blender -b --factory-startup -P douceurs.py   -- ../../rendus [the-taro gobelet brulee-vanille popcorn-arc ballon-chat zip-jean toupie-arc boutons-fusee poterie-jade carillon-chats crayon-rose…]
 blender -b --factory-startup -P fantaisies.py -- ../../rendus [mouton-arc cascade-espace newton-chats neige-sapin zen-nuit pinata-lama…]
+blender -b --factory-startup -P trouvailles.py -- ../../rendus [pince-rose taupes-lapin peinture-arc diamants-chat mais-nuit…]
 blender -b --factory-startup -P decors.py     -- ../../rendus [logo niche-slime fond-slime icone-son partage…]
 blender -b --factory-startup -P vignettes.py  -- ../../rendus     (en dernier : vignettes et partage.jpg)
 ```

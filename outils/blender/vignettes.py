@@ -2,7 +2,7 @@
 # blender -b --factory-startup -P vignettes.py -- <dossier rendus>
 import bpy, os, sys, glob, json, numpy as np
 D = os.path.abspath(sys.argv[sys.argv.index('--') + 1]); T = 144; os.makedirs(f'{D}/vignettes', exist_ok=True)
-MODELES = {'squishy': ('squishies', '-calme'), 'slime': ('slime', ''), 'bulles': ('bulles', '-a'), 'popit': ('popit', '-a'), 'clavier': ('clavier', '-a'), 'coquille': ('coquilles', ''), 'sable': ('sable', '-a'), 'gelee': ('gelee', ''), 'papier': ('papier', '-devant'), 'jet': ('jet', '-b'), 'film': ('film', ''), 'presse': ('presse', '-0'), 'cire': ('cire', '-0'), 'ballon': ('ballon', '-0'), 'zip': ('zip', ''), 'boutons': ('boutons', '-b'), 'carillon': ('carillon', '-0'), 'pinata': ('pinata', '')}   # crème et dominos : ateliers.py
+MODELES = {'squishy': ('squishies', '-calme'), 'slime': ('slime', ''), 'bulles': ('bulles', '-a'), 'popit': ('popit', '-a'), 'clavier': ('clavier', '-a'), 'coquille': ('coquilles', ''), 'sable': ('sable', '-a'), 'gelee': ('gelee', ''), 'papier': ('papier', '-devant'), 'jet': ('jet', '-b'), 'film': ('film', ''), 'presse': ('presse', '-0'), 'cire': ('cire', '-0'), 'ballon': ('ballon', '-0'), 'zip': ('zip', ''), 'boutons': ('boutons', '-b'), 'carillon': ('carillon', '-0'), 'pinata': ('pinata', ''), 'taupes': ('taupes', '-a')}   # crème et dominos : ateliers.py
 s = bpy.context.scene; s.view_settings.view_transform = 'Standard'; s.render.image_settings.file_format = 'WEBP'; s.render.image_settings.color_mode = 'RGBA'; s.render.image_settings.quality = 86
 def lire(f): im = bpy.data.images.load(f); im.alpha_mode = 'STRAIGHT'; w, h = im.size; x = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(x); return x.reshape(h, w, 4)
 def ecrire(x, f):
@@ -63,6 +63,17 @@ for n in ('bonbon', 'espace', 'foret'): o = vide(); sur(o, g(f'cascade/{n}'), .5
 for n in ('perles', 'chats', 'planetes', 'fruits'): o = vide(); [sur(o, g(f'newton/{n}-{k}'), x, y, .72, .72) for k, x, y in ((1, .26, .3), (3, .74, .3), (0, .5, .7))]; finir(o, f'newton-{n}')
 for n in ('chat', 'sapin', 'maison', 'ocean'): o = vide(); [sur(o, g(f'neige/{x}'), .5, .5, 1.06, 1.06) for x in (n, 'verre')]; finir(o, f'neige-{n}')
 for n, k in (('blanc', 0), ('sakura', 3), ('lagon', 1), ('nuit', 2)): o = vide(); sur(o, g(f'zen/{n}'), .5, .5, 1, 1); sur(o, g(f'zen/pierre-{k}'), .5, .5, .78, .78); finir(o, f'zen-{n}')
+# ---- jeux de trouvailles.py
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import trouvailles as tv
+for n, L in (('rose', ('chat', 'fraise', 'axolotl')), ('menthe', ('grenouille', 'canard', 'panda')), ('nuit', ('pieuvre', 'boba', 'toast'))):
+    o = vide(); sur(o, g(f'pince/{n}-fond'), .5, .5, 1, 1); [sur(o, cadrer(g(f'squishies/{q}-calme')), x, y, .27, .27) for q, x, y in zip(L, (.34, .66, .5), (.54, .54, .33))]; sur(o, g(f'pince/{n}-avant'), .5, .5, 1, 1); finir(o, f'pince-{n}')
+for n, (c, P) in tv.PEINTURE.items():
+    o = vide(); sur(o, g(f'peinture/{n}'), .5, .5, 1, 1); c, d = tv.tourbillon(400, np.array([[int(tv.ENCRES[q][i:i + 2], 16) / 255 for i in (1, 3, 5)] for q in P])); sur(o, np.concatenate([c, np.clip(d * 200, 0, 1)[..., None]], 2).astype(np.float32), .5, .43, .67, .67); finir(o, f'peinture-{n}')
+for n in tv.CADRES_D: o = vide(); sur(o, g(f'diamants/{n}'), .5, .5, 1, 1); G = {l: g(f'diamants/gemme-{l}') for l in set(tv.MOTIFS[n]) - {' '}}; [sur(o, G[l], .11 + .78 / 14 * (k % 14 + .5), .11 + .78 / 14 * (k // 14 + .5), .0602, .0602) for k, l in enumerate(tv.MOTIFS[n].replace(' ', ''))]; finir(o, f'diamants-{n}')
+for n in tv.MAIS:
+    o = vide(); e = lambda u: (u - .5) * 1.12 + .5; sur(o, g(f'mais/{n}'), .5, .5, 1.12, 1.12); G = [g(f'mais/{n}-g{k}') for k in range(6)]; Q = [(abs(i - 3), i, j) for j in range(14) for i in range(7)]
+    for z, i, j in sorted(Q, reverse=True): a = (i - 3) * .42; v = .125 + j * .0455; r = tv.rayon_m(v); w = max(.3, np.cos(a)) * r / .186; sur(o, G[j * 6 // 14 if n == 'arc' else (i * 5 + j * 3) % 6], e(.5 + r * np.sin(a)), e(v), .11 * w, .076)
+    sur(o, g('mais/feuilles'), .5, .5, 1.12, 1.12); finir(o, f'mais-{n}')
 if os.path.exists(f'{D}/partage.png'): x = lire(f'{D}/partage.png'); s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.color_mode = 'RGB'; ecrire(x, f'{D}/partage.jpg'); os.remove(f'{D}/partage.png')
 C = json.loads(open(f'{D}/cases.js', encoding='utf8').read().split('const CASES = ')[1].rstrip(';\n')) if os.path.exists(f'{D}/cases.js') else {}
 C.update({os.path.basename(f)[:-5]: json.load(open(f)) for f in glob.glob(f'{D}/cases/*.json')}); C = dict(sorted(C.items()))
