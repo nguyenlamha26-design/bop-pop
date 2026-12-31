@@ -41,6 +41,11 @@ Aucune installation, aucun compte, aucune bibliothèque : des fichiers à ouvrir
 | Peinture tourbillon | 4 | gouttes emportées par la rotation, cinq pots par modèle |
 | Broderie diamant | 4 | 196 gemmes, motifs partagés entre `trouvailles.js` et Blender |
 | Maïs à égrener | 4 | 98 grains, l'épi sourit une fois nu |
+| Carte à gratter | 4 | pellicule effacée au doigt, un personnage caché (`merveilles.js`) |
+| Tondeuse à gazon | 4 | la tondeuse suit le doigt, un dessin apparaît dans l'herbe |
+| Perceuse | 4 | dix vis à enfoncer en restant appuyé |
+| Poupées gigognes | 4 | cinq poupées emboîtées, puis une petite mélodie |
+| Feux d'artifice | 4 | cinq formes de fusées, bouquet final après vingt tirs, sans éclair plein écran |
 
 ## Accessibilité
 
@@ -68,6 +73,7 @@ blender -b --factory-startup -P machines.py   -- ../../rendus [papier-lettre jet
 blender -b --factory-startup -P douceurs.py   -- ../../rendus [the-taro gobelet brulee-vanille popcorn-arc ballon-chat zip-jean toupie-arc boutons-fusee poterie-jade carillon-chats crayon-rose…]
 blender -b --factory-startup -P fantaisies.py -- ../../rendus [mouton-arc cascade-espace newton-chats neige-sapin zen-nuit pinata-lama…]
 blender -b --factory-startup -P trouvailles.py -- ../../rendus [pince-rose taupes-lapin peinture-arc diamants-chat mais-nuit…]
+blender -b --factory-startup -P merveilles.py -- ../../rendus [gratter-coeur gazon-lune vis-robot gigogne-chat artifice-lac…]
 blender -b --factory-startup -P decors.py     -- ../../rendus [logo niche-slime fond-slime icone-son partage…]
 blender -b --factory-startup -P vignettes.py  -- ../../rendus     (en dernier : vignettes et partage.jpg)
 ```

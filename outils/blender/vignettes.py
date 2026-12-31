@@ -74,6 +74,20 @@ for n in tv.MAIS:
     o = vide(); e = lambda u: (u - .5) * 1.12 + .5; sur(o, g(f'mais/{n}'), .5, .5, 1.12, 1.12); G = [g(f'mais/{n}-g{k}') for k in range(6)]; Q = [(abs(i - 3), i, j) for j in range(14) for i in range(7)]
     for z, i, j in sorted(Q, reverse=True): a = (i - 3) * .42; v = .125 + j * .0455; r = tv.rayon_m(v); w = max(.3, np.cos(a)) * r / .186; sur(o, G[j * 6 // 14 if n == 'arc' else (i * 5 + j * 3) % 6], e(.5 + r * np.sin(a)), e(v), .11 * w, .076)
     sur(o, g('mais/feuilles'), .5, .5, 1.12, 1.12); finir(o, f'mais-{n}')
+# ---- jeux de merveilles.py
+import merveilles as me
+def melange(a, b, m): return a * (1 - m[..., None]) + b * m[..., None]
+for n in me.GRATTER:
+    A, B = g(f'gratter/{n}-a'), g(f'gratter/{n}-b'); k = A.shape[0]; Y, X = np.mgrid[0:k, 0:k] / k; o = vide(); sur(o, melange(A, B, np.clip((X + .75 * (1 - Y) - 1.08 + .025 * np.sin(Y * 60)) * 90, 0, 1) * (np.maximum(abs(X - .5), abs(Y - .5)) < .385)), .5, .5, 1, 1); sur(o, g('gratter/piece'), .74, .42, .26, .26); finir(o, f'gratter-{n}')
+for n in me.GAZON:
+    A, B = g(f'gazon/{n}-a'), g(f'gazon/{n}-b'); k = A.shape[0]; Y, X = np.mgrid[0:k, 0:k] / k; o = vide(); sur(o, melange(B, A, np.clip((X - .62) * 90, 0, 1)), .5, .5, 1, 1); sur(o, g('gazon/tondeuse'), .58, .46, .36, .36); finir(o, f'gazon-{n}')
+for n in me.VIS: o = vide(); sur(o, g(f'vis/{n}'), .5, .5, 1, 1); [sur(o, g(f'vis/{n}-t{i % 6}'), x, y, .245, .245) for i, (x, y) in enumerate(me.TROUS_V)]; finir(o, f'vis-{n}')
+for n in me.GIGOGNE: o = vide(); [(sur(o, g(f'gigogne/{n}-{k}b'), x, y, e, e), sur(o, g(f'gigogne/{n}-{k}h'), x, y, e, e)) for k, x, y, e in ((0, .36, .5, .98), (2, .76, .69, .6))]; finir(o, f'gigogne-{n}')
+for n, q in zip(me.CIEL, (0, 3, 2, 1)):
+    o = vide(); sur(o, g(f'artifice/{n}'), .5, .5, 1, 1); c = [int(me.FUSEES[q][0][i:i + 2], 16) / 255 for i in (1, 3, 5)]; p = np.zeros((40, 40, 4), np.float32); Y, X = np.mgrid[0:40, 0:40]; p[..., :3] = c; p[..., 3] = np.clip(1.25 - np.hypot(X - 19.5, Y - 19.5) / 16, 0, 1)
+    for k in range(14):
+        for r in (.09, .16, .235): t = k * 6.2832 / 14; sur(o, p, .58 + r * np.cos(t), .36 + r * np.sin(t), .02 + r * .1, .02 + r * .1)
+    finir(o, f'artifice-{n}')
 if os.path.exists(f'{D}/partage.png'): x = lire(f'{D}/partage.png'); s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.color_mode = 'RGB'; ecrire(x, f'{D}/partage.jpg'); os.remove(f'{D}/partage.png')
 C = json.loads(open(f'{D}/cases.js', encoding='utf8').read().split('const CASES = ')[1].rstrip(';\n')) if os.path.exists(f'{D}/cases.js') else {}
 C.update({os.path.basename(f)[:-5]: json.load(open(f)) for f in glob.glob(f'{D}/cases/*.json')}); C = dict(sorted(C.items()))

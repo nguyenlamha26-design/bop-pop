@@ -39,6 +39,11 @@ const JOUETS = {                                                      // modèle
   peinture: { modeles: ['arc', 'ocean', 'bonbon', 'galaxie'], sons: ['roue', 'slime', 'popit', 'note', 'papier'], creer: (j, m) => new Peinture(j, m), couleur: '#ff8a5c', taille: 1 },
   diamants: { modeles: ['coeur', 'chat', 'fraise', 'arc'], sons: ['billes', 'bouton', 'note', 'papier'], creer: (j, m) => new Diamants(j, m), couleur: '#8a6bff', taille: .98 },
   mais: { modeles: ['jaune', 'arc', 'rose', 'nuit'], sons: ['popit', 'billes', 'mou', 'couine'], creer: (j, m) => new Mais(j, m), couleur: '#2fbfa0', taille: 1 },
+  gratter: { modeles: ['coeur', 'ocean', 'espace', 'gourmand'], sons: ['sable', 'papier', 'mousse', 'note', 'couine'], creer: (j, m) => new Gratter(j, m), couleur: '#ff7a9e', taille: .98 },
+  gazon: { modeles: ['prairie', 'fleurs', 'automne', 'lune'], sons: ['moteur', 'papier', 'note'], creer: (j, m) => new Gazon(j, m), couleur: '#3fae6a', taille: 1 },
+  vis: { modeles: ['bois', 'robot', 'bonbon', 'nuit'], sons: ['moteur', 'bouton', 'domino', 'note', 'popit'], creer: (j, m) => new Visser(j, m), couleur: '#2fa8d8', taille: 1 },
+  gigogne: { modeles: ['poupee', 'chat', 'ours', 'lapin'], sons: ['bouton', 'domino', 'popit', 'coquille', 'mou', 'note', 'couine'], creer: (j, m) => new Gigogne(j, m), couleur: '#f2b02e', taille: 1 },
+  artifice: { modeles: ['ville', 'lac', 'neige', 'lanternes'], sons: ['souffle', 'zip', 'eclate', 'popcorn'], creer: (j, m) => new Artifice(j, m), couleur: '#4a3aa8', taille: 1 },
 };
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const Memoire = { lire(k, d) { try { return JSON.parse(localStorage.getItem('bop.' + k)) ?? d; } catch { return d; } }, ecrire(k, v) { try { localStorage.setItem('bop.' + k, JSON.stringify(v)); } catch { /* stockage bloqué */ } } };
@@ -46,7 +51,7 @@ const doucement = matchMedia('(prefers-reduced-motion: reduce)').matches, contra
 const R = { muet: false, volume: 85, volAmb: 50, amb: 'rien', auto: false, bruits: true, vibre: true, calme: doucement, contraste: contrasteSys, ...Memoire.lire('reglages', {}), auto: false };
 let langue = [new URLSearchParams(location.search).get('lang'), Memoire.lire('langue'), ...(navigator.languages || []).map((l) => l.slice(0, 2)), 'fr'].find((l) => TEXTES[l]);
 let T = TEXTES[langue];
-const nomModele = (jouet, m) => T.noms[{ slime: m + '-s', popit: m + '-p', dominos: m + '-p', creme: m + '-s', cire: m + '-c', the: m + '-t', brulee: m + '-t', popcorn: m + '-t', ballon: m + '-b', zip: m + '-z', toupie: m + '-f', boutons: m + '-m', poterie: m + '-e', carillon: m + '-n', crayon: m + '-y', mouton: m + '-w', cascade: m + '-k', newton: m + '-o', neige: m + '-g', zen: m + '-j', pinata: m + '-h', pince: m + '-v', taupes: m + '-x', peinture: m + '-a', diamants: m + '-d', mais: m + '-q' }[jouet]] || T.noms[m];
+const nomModele = (jouet, m) => T.noms[{ slime: m + '-s', popit: m + '-p', dominos: m + '-p', creme: m + '-s', cire: m + '-c', the: m + '-t', brulee: m + '-t', popcorn: m + '-t', ballon: m + '-b', zip: m + '-z', toupie: m + '-f', boutons: m + '-m', poterie: m + '-e', carillon: m + '-n', crayon: m + '-y', mouton: m + '-w', cascade: m + '-k', newton: m + '-o', neige: m + '-g', zen: m + '-j', pinata: m + '-h', pince: m + '-v', taupes: m + '-x', peinture: m + '-a', diamants: m + '-d', mais: m + '-q', gratter: m + '-i', gazon: m + '-r', vis: m + '-l', gigogne: m + '-u', artifice: m + '-1' }[jouet]] || T.noms[m];
 
 // ---- le jeu en cours, partagé avec les jouets
 const Jeu = {
